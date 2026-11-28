@@ -29,8 +29,8 @@ A failing request in the browser console and the matching backend log line share
 | What | How |
 |------|-----|
 | Request ID | Middleware `AssignRequestId` on the `api` group: takes `X-Request-Id` from the request or generates a UUID; adds it to every log line with `Log::withContext()`; returns it in the response header |
-| Format | JSON lines (one JSON object per line) in `storage/logs/laravel.log`, easy to `grep` or load into a log tool; plain text on `stderr` during `artisan serve` so it shows in the dev terminal |
-| Levels | `LOG_LEVEL=debug` locally, `info` in production, `warning` in tests (quiet output) |
+| Format | JSON lines (one JSON object per line) in `backend/storage/logs/laravel.log`, easy to `grep` or load into a log tool. Follow it live with `tail -f` (Git Bash, macOS, Linux) or `Get-Content -Wait` (PowerShell) |
+| Levels | `LOG_LEVEL=debug` locally, `info` in production |
 
 ### What gets logged
 
@@ -39,7 +39,7 @@ A failing request in the browser console and the matching backend log line share
 | `basket.quoted` — every successful quote | `info` | `request_id`, `codes`, `line_count`, `subtotal`, `discounts` (offer name + amount), `discount`, `delivery`, `total` (all as dollar strings, like the API), `duration_ms` |
 | `basket.rejected` — validation failed (422) | `notice` | `request_id`, the invalid fields and values (never the whole body if it's huge) |
 | Unexpected error (500) | `error` | Laravel's exception log, automatically including `request_id`, plus the stack trace |
-| `pricing.misconfigured` — e.g. no delivery tier starting at 0 | `critical` | which rule is broken |
+| Bad pricing data — e.g. no delivery tier starting at 0 | `error` | Not a separate event: the basket throws a clear exception ("Delivery tiers must include one starting at $0.00"), which Laravel logs as a 500 with the stack trace and `request_id` |
 | Slow request (> 500 ms) | `warning` | route, `duration_ms` |
 
 Nothing personal is logged — the API receives only product codes.
