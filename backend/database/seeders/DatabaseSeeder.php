@@ -7,10 +7,14 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the brief's products, delivery tiers and offer. Safe to run more than once.
      */
     public function run(): void
     {
-        // Products, delivery tiers and offers are seeded in PR-03 (see docs/design/04-data-model.md).
+        $this->call([
+            ProductSeeder::class,
+            DeliveryTierSeeder::class,
+            OfferSeeder::class,   // needs the products
+        ]);
     }
 }

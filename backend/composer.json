@@ -39,7 +39,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php -r \"if (! preg_match('/^APP_KEY=\\S/m', file_get_contents('.env'))) { exit((int) (passthru(escapeshellarg(PHP_BINARY).' artisan key:generate --ansi') === false)); }\"",
-            "@php artisan migrate --force --ansi"
+            "@php artisan migrate --seed --force --ansi"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

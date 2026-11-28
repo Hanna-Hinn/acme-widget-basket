@@ -33,8 +33,8 @@ negative amounts.
 
 ### 2. `MoneyCast`
 
-`app/Casts/MoneyCast.php` implementing `CastsAttributes`: integer → `Money` on read, `Money` →
-integer on write (also accepts an `int` for convenience in seeders).
+`app/Casts/MoneyCast.php` implementing `CastsAttributes`: dollars (e.g. `32.95`) → `Money` in cents on read, **rounding** to the nearest cent; `Money` →
+a dollar string such as `"32.95"` on write (also accepts plain dollar numbers, for readable seeders).
 
 ### 3. `OfferType` enum
 
@@ -44,8 +44,8 @@ integer on write (also accepts an `int` for convenience in seeders).
 
 | Migration | Columns |
 |-----------|---------|
-| `create_products_table` | `code` unique, `name`, `price` unsigned int |
-| `create_delivery_tiers_table` | `min_order_total` unsigned int unique, `cost` unsigned int |
+| `create_products_table` | `code` unique, `name`, `price` decimal(8,2) dollars (D33) |
+| `create_delivery_tiers_table` | `min_order_total` decimal(8,2) unique, `cost` decimal(8,2) — dollars (D33) |
 | `create_offers_table` | `name`, `type`, `product_id` FK cascade **unique** (one offer per product, decision D19), `discount_percent` unsigned tinyint, `is_active` bool default true |
 
 ### 5. Models

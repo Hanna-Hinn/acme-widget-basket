@@ -13,15 +13,15 @@ erDiagram
         bigint id PK
         string code UK "R01, G01, B01"
         string name "Red Widget"
-        int price "cents, e.g. 3295"
+        decimal price "dollars, e.g. 32.95"
         timestamp created_at
         timestamp updated_at
     }
 
     DELIVERY_TIERS {
         bigint id PK
-        int min_order_total UK "cents, inclusive lower bound"
-        int cost "cents"
+        decimal min_order_total UK "dollars, inclusive lower bound"
+        decimal cost "dollars"
         timestamp created_at
         timestamp updated_at
     }
@@ -44,7 +44,7 @@ erDiagram
 |--------|------|-------|
 | `code` | string | unique, e.g. `R01` |
 | `name` | string | |
-| `price` | unsigned integer | in **cents** |
+| `price` | decimal(8, 2) | in **dollars**, e.g. `32.95` |
 
 #### Why both an `id` primary key and a unique `code`?
 
@@ -76,8 +76,8 @@ the highest `min_order_total` that the order reaches wins.
 
 | Column | Type | Rules |
 |--------|------|-------|
-| `min_order_total` | unsigned integer | cents, unique; one row **must** be 0 so every order has a tier |
-| `cost` | unsigned integer | cents |
+| `min_order_total` | decimal(8, 2) | dollars, unique; one row **must** be 0 so every order has a tier |
+| `cost` | decimal(8, 2) | dollars; 0 = free |
 
 Why "at least" lower bounds instead of "under" upper bounds: the brief's last tier ("$90 or more")
 has no upper limit. With lower bounds every tier is the same shape — no special "else" row, and
@@ -100,15 +100,15 @@ migration.
 
 | products | | |
 |---|---|---|
-| R01 | Red Widget | 3295 |
-| G01 | Green Widget | 2495 |
-| B01 | Blue Widget | 795 |
+| R01 | Red Widget | 32.95 |
+| G01 | Green Widget | 24.95 |
+| B01 | Blue Widget | 7.95 |
 
 | delivery_tiers | |
 |---|---|
-| min_order_total 0 | cost 495 |
-| min_order_total 5000 | cost 295 |
-| min_order_total 9000 | cost 0 |
+| min_order_total 0.00 | cost 4.95 |
+| min_order_total 50.00 | cost 2.95 |
+| min_order_total 90.00 | cost 0.00 |
 
 | offers | | | | |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ migration.
 Seeders use `updateOrCreate` keyed on a natural key — `code` for products, `min_order_total` for
 tiers, `product_id` for offers — so running `db:seed` twice never creates duplicates.
 
-SQLite ignores `unsigned` and has no range checks, so value rules (prices ≥ 0, percent 1–100) are
+SQLite has no range checks (and ignores `unsigned`), so value rules (prices ≥ 0, percent 1–100) are
 enforced in code: `Money` refuses negatives, the offer class checks its percent.
 
 ## Eloquent models
@@ -147,8 +147,8 @@ classDiagram
         BuyOneGetOneDiscounted = "buy_one_get_one_discounted"
     }
     class MoneyCast {
-        +get(int cents) Money
-        +set(Money money) int
+        +get(dollars) Money
+        +set(Money money) dollars
     }
     Product "1" --> "*" Offer
     Offer --> OfferType
@@ -160,7 +160,7 @@ Laravel features used, and why:
 
 | Feature | Where | Why |
 |---------|-------|-----|
-| **Custom cast** `MoneyCast` | `Product::price`, `DeliveryTier::min_order_total`, `cost` | The database stores integer cents; the code always gets a `Money` object. No one ever handles raw cents by accident. |
+| **Custom cast** `MoneyCast` | `Product::price`, `DeliveryTier::min_order_total`, `cost` | The database stores readable dollars (`32.95`); the code always gets a `Money` object in whole cents. The conversion happens only here and always rounds to the nearest cent (decision D33). |
 | **Enum cast** `OfferType` | `Offer::type` | An unknown type fails loudly when the row is read; `match` over the enum is checked by static analysis. |
 | **Query scope** `active()` | `Offer` | `Offer::active()->get()` reads like the business rule. |
 | **Relationships** | `Offer::product()`, `Product::offers()` | Eager-loaded with `with('product')` so pricing does one query per table. |

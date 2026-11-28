@@ -32,7 +32,7 @@ flowchart TD
    - `errors.ts` → `toApiError(e)`: uses `axios.isAxiosError` to turn network errors and 422 field
      errors into one typed shape the hooks can show.
    - Nothing outside `src/api/` imports Axios.
-2. **`lib/`** — `formatCents` (`Intl.NumberFormat`); `logger` (console, quieter in production);
+2. **`lib/`** — `formatMoney` (dollar string → `"$54.37"` with `Intl.NumberFormat`); `logger` (console, quieter in production);
    `basketStorage` — load/save `{ version, items, saved_at }` in `localStorage`, discard if older
    than **7 days**, unreadable, or of an unknown `version` (D29).
 3. **Basket state** — `basketReducer` (pure, unit-tested) and `useBasket()`, which restores from

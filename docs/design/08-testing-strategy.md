@@ -21,7 +21,7 @@ Most tests sit at the bottom, where they are fastest and point exactly at what b
 
 | Subject | Cases |
 |---------|-------|
-| `Money` | add, subtract, times; `percentage` rounds down (3295 × 50% = 1647; 6590 × 50% = 3295); negative amounts rejected |
+| `Money` | add, subtract, times; `percentage` rounds down (3295 × 50% = 1647; 6590 × 50% = 3295); `ofDollars` rounds to the nearest cent (1.15 → 115); `toDollars` always two decimals ("2.90"); negative amounts rejected |
 | `TieredDelivery` | boundaries: 0, 4999, **5000**, 8999, **9000**, 100000; refuses tiers without a 0 tier; tier order in the input doesn't matter |
 | `BuyOneGetOneDiscounted` | 0, 1, 2, 3, 4, 5, 6 reds → savings 0, 0, 1648, 1648, **3295**, 3295, **4943** (see the rounding table below); other products ignored; 100% makes the second item free; percent outside 1–100 rejected |
 
@@ -56,7 +56,7 @@ Two rules make that work without a database:
 | Subject | Cases |
 |---------|-------|
 | `basketReducer` | add, increment, decrement to zero removes the line, clear |
-| `formatCents` | 5437 → "$54.37", 0 → "$0.00" |
+| `formatMoney` | "54.37" → "$54.37", "0.00" → "$0.00", "1234.50" → "$1,234.50" |
 | `App` | shows products; clicking Add sends the right codes and shows the mocked total; − / + / Clear update the basket; error state when the API fails; empty state; Add / + disabled at 100 items |
 
 ### End-to-end tests (`e2e/`) — Playwright, real stack
