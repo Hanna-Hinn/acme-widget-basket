@@ -7,7 +7,7 @@ The design, the decisions behind it and the delivery plan are in [`docs/`](docs/
 
 ## Quick start
 
-**Prerequisites:** PHP 8.4 with the `pdo_sqlite` extension, Composer 2, Node.js 22.
+**Prerequisites:** PHP 8.4 with the `pdo_sqlite` and `fileinfo` extensions enabled, Composer 2, Node.js 22.
 
 ```bash
 npm install        # root tooling (runs both servers together)

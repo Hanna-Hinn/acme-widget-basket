@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "acme-widget-basket-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
