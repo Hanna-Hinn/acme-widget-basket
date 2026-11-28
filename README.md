@@ -90,7 +90,7 @@ The main ones — every decision, the options compared and why, is in
   only one version will ever exist.
 - **Stateless API:** the browser keeps the basket; any server can price any request.
 - **Money in whole cents** in a `Money` value object; dollars as strings (`"32.95"`) in the database
-  and API, converted with rounding in exactly one place.
+  and API, converted exactly (as text, never float maths) in one place.
 - **Standalone React app** next to the API, talking to it through a Vite proxy (same origin, no CORS).
 - **Observable:** every API request has an `X-Request-Id` that appears in the browser's error log and
   in the server's JSON log lines.
@@ -99,7 +99,7 @@ The main ones — every decision, the options compared and why, is in
 
 | Command | What it runs |
 |---------|--------------|
-| `npm test` | Backend: Pest, 110 unit + feature tests. Frontend: Vitest, 50 tests (API mocked) |
+| `npm test` | Backend: Pest, 125 unit + feature tests. Frontend: Vitest, 55 tests (API mocked) |
 | `npm run e2e` | Playwright: 9 tests in a real Chromium against the real stack, on its own ports and its own seeded database. Run `npx playwright install chromium` once first |
 | `npm run lint` | Pint (PHP) and oxlint (TypeScript) |
 

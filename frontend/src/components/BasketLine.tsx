@@ -25,8 +25,10 @@ export function BasketLine({ code, name, quantity, lineTotal, canAdd, onAdd, onR
         <button type="button" onClick={() => onRemove(code)} aria-label={`Remove one ${name}`} className={stepButton}>
           −
         </button>
-        <span className="w-6 text-center tabular-nums" aria-label={`${quantity} in basket`}>
+        {/* aria-label is ignored on a plain <span>, so the extra words are visually hidden text instead. */}
+        <span className="w-6 text-center tabular-nums">
           {quantity}
+          <span className="sr-only"> in basket</span>
         </span>
         <button type="button" onClick={() => onAdd(code)} disabled={!canAdd} aria-label={`Add one ${name}`} className={stepButton}>
           +

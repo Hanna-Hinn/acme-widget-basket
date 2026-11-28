@@ -87,3 +87,24 @@ it('follows the database when a new offer is added', function () {
     quote(['G01', 'G01'])->assertJsonPath('data.discounts.0.name', 'Green: 2nd half price')
         ->assertJsonPath('data.discount', '12.48');   // half of $24.95, the shopper's half rounded down
 });
+
+// An oversized list must be refused cheaply: checking every one of thousands of codes once ran PHP
+// out of memory (60,000 codes → 500) and wrote a 1 MB log line.
+it('refuses an oversized basket without checking every code', function () {
+    $this->postJson('/api/basket/quote', ['codes' => array_fill(0, 20_000, 'X99')])
+        ->assertUnprocessable()
+        ->assertExactJson([
+            'message' => 'A basket can hold at most 100 items.',
+            'errors' => ['codes' => ['A basket can hold at most 100 items.']],
+        ]);
+});
+
+// A product code is short: a huge "code" must be refused without being echoed back or logged.
+it('refuses an overlong product code without repeating it', function () {
+    $code = str_repeat('X', 10_000);
+
+    $response = $this->postJson('/api/basket/quote', ['codes' => [$code]])->assertUnprocessable();
+
+    expect($response->getContent())->not->toContain($code)
+        ->and(strlen($response->getContent()))->toBeLessThan(500);
+});

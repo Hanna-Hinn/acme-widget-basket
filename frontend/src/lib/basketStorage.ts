@@ -7,6 +7,9 @@ const VERSION = 1
 /** A saved basket is forgotten 7 days after it last changed (decision D29). */
 export const BASKET_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
+/** A clock a little ahead is fine; a date further in the future would mean the basket never expires. */
+const CLOCK_SKEW_MS = 60 * 1000
+
 interface SavedBasket {
   version: number
   items: Quantities
@@ -49,7 +52,14 @@ export function loadBasket(now: number = Date.now()): Quantities {
     return {}
   }
 
-  if (now - Date.parse(saved.saved_at) > BASKET_TTL_MS) {
+  const age = now - Date.parse(saved.saved_at)
+  if (age < -CLOCK_SKEW_MS) {
+    logger.warn('basket.discarded', { reason: 'saved in the future', saved_at: saved.saved_at })
+    forget()
+    return {}
+  }
+
+  if (age > BASKET_TTL_MS) {
     logger.info('basket.expired', { saved_at: saved.saved_at })
     forget()
     return {}
@@ -79,9 +89,11 @@ function parse(raw: string): SavedBasket | null {
   const { version, items, saved_at } = data as Partial<SavedBasket>
 
   if (version !== VERSION || typeof saved_at !== 'string' || Number.isNaN(Date.parse(saved_at))) return null
-  if (typeof items !== 'object' || items === null) return null
+  if (typeof items !== 'object' || items === null || Array.isArray(items)) return null
 
-  const valid = Object.values(items).every((q) => Number.isInteger(q) && q > 0)
+  // Codes look like R01: anything else (e.g. a comma, which would split into two codes) was not saved by us.
+  const codesValid = Object.keys(items).every((code) => /^[A-Z0-9]{1,16}$/.test(code))
+  const valid = codesValid && Object.values(items).every((q) => Number.isInteger(q) && q > 0)
 
   return valid && itemCount(items) <= MAX_ITEMS ? { version, items, saved_at } : null
 }

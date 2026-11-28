@@ -234,7 +234,7 @@ final readonly class Money
     private function __construct(public int $cents) {}   // never negative
 
     public static function ofCents(int $cents): self;
-    public static function ofDollars(string|int|float $dollars): self;  // "32.95" → 3295, rounds to the cent
+    public static function ofDollars(string|int|float $dollars): self;  // "32.95" → 3295, read as text; > 2 decimals refused
     public static function zero(): self;
     public function add(Money $other): self;
     public function subtract(Money $other): self;
@@ -248,8 +248,8 @@ final readonly class Money
 All calculations happen in whole cents. Two kinds of rounding exist, each in exactly one place:
 
 - `percentage()` rounds **down** — a pricing rule the brief's example totals require (D8).
-- `ofDollars()` rounds to the **nearest** cent — only to undo floating-point noise when reading a
-  dollar amount from the database (`1.15` must become 115, not 114; D33).
+- `ofDollars()` doesn't round at all: it reads the dollar amount as text (`"1.15"` → 115, never
+  `1.15 × 100`), and refuses more than two decimal places (D33).
 
 Dollars appear only at the edges: `ofDollars()` when reading the database, `toDollars()` when
 writing the database (through `MoneyCast`) and when the API sends amounts (`"54.37"`, D34).

@@ -48,6 +48,8 @@ describe('basket storage', () => {
     ['a fractional quantity', JSON.stringify({ version: 1, items: { R01: 1.5 }, saved_at: '2026-11-28T10:00:00Z' })],
     ['more than 100 items', JSON.stringify({ version: 1, items: { R01: 101 }, saved_at: '2026-11-28T10:00:00Z' })],
     ['a missing date', JSON.stringify({ version: 1, items: { R01: 1 } })],
+    ['a code that is not a product code', JSON.stringify({ version: 1, items: { 'R01,X99': 1 }, saved_at: '2026-11-28T10:00:00Z' })],
+    ['a list instead of quantities by code', JSON.stringify({ version: 1, items: [2], saved_at: '2026-11-28T10:00:00Z' })],
   ])('discards saved data with %s instead of crashing', (_case, raw) => {
     localStorage.setItem(KEY, raw)
 
@@ -77,5 +79,11 @@ describe('basket storage', () => {
     })
 
     expect(() => saveBasket({ R01: 1 }, NOW)).not.toThrow()
+  })
+
+  it('discards a basket dated in the future, which would otherwise never expire', () => {
+    saveBasket({ R01: 1 }, NOW + 24 * 60 * 60 * 1000)
+
+    expect(loadBasket(NOW)).toEqual({})
   })
 })

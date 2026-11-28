@@ -10,7 +10,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 it('stores prices in dollars and reads them back as Money in whole cents', function () {
     $product = Product::factory()->create(['price' => Money::ofCents(3295)]);
 
-    expect((string) $product->fresh()->getRawOriginal('price'))->toBe('32.95')
+    // Compared as a number: how a decimal column comes back (32.95 or "32.95") depends on the database.
+    expect((float) $product->fresh()->getRawOriginal('price'))->toBe(32.95)
         ->and($product->fresh()->price)->toBeInstanceOf(Money::class)
         ->and($product->fresh()->price->cents)->toBe(3295);
 });

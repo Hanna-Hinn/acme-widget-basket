@@ -1,28 +1,36 @@
 import type { BasketQuote } from '../api/types'
 import { formatMoney } from '../lib/money'
 
+const row = 'flex items-baseline justify-between gap-4'
+
 /** Subtotal, each discount, delivery and total — exactly as the API worked them out. */
 export function PriceSummary({ quote, stale }: { quote: BasketQuote; stale: boolean }) {
   return (
-    <dl className={`grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 transition-opacity ${stale ? 'opacity-50' : ''}`}>
-      <dt className="text-muted">Subtotal</dt>
-      <dd className="text-right tabular-nums">{formatMoney(quote.subtotal)}</dd>
+    // Each term/value pair sits in its own <div>, which is valid inside a <dl>.
+    <dl className={`space-y-2 transition-opacity ${stale ? 'opacity-50' : ''}`}>
+      <div className={row}>
+        <dt className="text-muted">Subtotal</dt>
+        <dd className="tabular-nums">{formatMoney(quote.subtotal)}</dd>
+      </div>
 
-      {quote.discounts.map((discount) => (
-        <div key={discount.name} className="contents">
+      {quote.discounts.map((discount, i) => (
+        <div key={`${i}-${discount.name}`} className={row}>
           <dt className="text-muted">{discount.name}</dt>
-          <dd className="text-right tabular-nums">−{formatMoney(discount.amount)}</dd>
+          <dd className="shrink-0 tabular-nums">−{formatMoney(discount.amount)}</dd>
         </div>
       ))}
 
-      <dt className="text-muted">Delivery</dt>
-      <dd className="text-right tabular-nums">{Number(quote.delivery) === 0 ? 'Free' : formatMoney(quote.delivery)}</dd>
+      <div className={row}>
+        <dt className="text-muted">Delivery</dt>
+        <dd className="tabular-nums">{Number(quote.delivery) === 0 ? 'Free' : formatMoney(quote.delivery)}</dd>
+      </div>
 
-      <div className="col-span-2 my-1 border-t border-line" aria-hidden="true" />
-      <dt className="text-lg font-semibold">Total</dt>
-      <dd className="text-right text-lg font-semibold tabular-nums" aria-live="polite">
-        {formatMoney(quote.total)}
-      </dd>
+      <div className={`${row} mt-3 border-t border-line pt-3 text-lg font-semibold`}>
+        <dt>Total</dt>
+        <dd className="tabular-nums" aria-live="polite">
+          {formatMoney(quote.total)}
+        </dd>
+      </div>
     </dl>
   )
 }

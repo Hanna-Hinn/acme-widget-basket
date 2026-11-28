@@ -65,8 +65,8 @@ last example confirms it ($98.27).
 
 `0.1 + 0.2 !== 0.3` in floating point. The database stores readable **dollar** amounts (`32.95`,
 decision D33), but every calculation happens in integer cents inside a `Money` value object. The
-conversion happens in one place (`Money::ofDollars()`, used by `MoneyCast`) and always rounds to the
-nearest cent; amounts become dollar strings again (`"54.37"`) only when the API sends them (D34).
+conversion happens in one place (`Money::ofDollars()`, used by `MoneyCast`), reading the amount as
+text so no float arithmetic is involved, and refusing more than two decimals; amounts become dollar strings again (`"54.37"`) only when the API sends them (D34).
 
 ## Assumptions
 

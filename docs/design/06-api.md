@@ -172,8 +172,8 @@ X-Request-Id: 1b4e28ba-2fa1-11d2-883f-0016d3cca427
 
 | Field | Type | Rules |
 |-------|------|-------|
-| `codes` | array of strings | Must be present; 0–100 entries. One entry per item — `["R01","R01"]` means two red widgets. Order doesn't matter |
-| `codes.*` | string | Must be a product code that exists (checked against all codes with one query, `Rule::in`) |
+| `codes` | list of strings | Must be present and a list (not an object); 0–100 entries. One entry per item — `["R01","R01"]` means two red widgets. Order doesn't matter. A longer list is refused before any code is checked, so a huge request stays cheap |
+| `codes.*` | string, at most 16 characters | Must be a product code that exists (checked against all codes with one query, `Rule::in`). An overlong value is refused without being echoed back |
 
 `codes` may be empty: the answer is then a quote with no lines and every amount `"0.00"` (decision D20).
 
@@ -227,7 +227,7 @@ Every response satisfies `total = subtotal − discount + delivery` exactly — 
 |--------|------|-------------------|
 | `422` | `codes` missing or not an array | "The codes field must be present." |
 | `422` | more than 100 entries | "A basket can hold at most 100 items." |
-| `422` | an entry isn't a string, or isn't a known code | "Unknown product code: X99." |
+| `422` | an entry isn't a string, is longer than 16 characters, or isn't a known code | "Unknown product code: X99." (or the length message) |
 | `500` | unexpected error, e.g. no delivery tier starts at 0 | "Server Error" |
 
 **Code:** `QuoteBasketRequest` (validation) → `BasketQuoteController::__invoke()` →

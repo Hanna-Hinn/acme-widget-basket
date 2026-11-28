@@ -9,8 +9,8 @@ use InvalidArgumentException;
 /**
  * An amount of money in whole cents. Immutable; never negative.
  *
- * All arithmetic is on integers, so 0.1 + 0.2 problems cannot happen. Floats appear only in
- * ofDollars(), when reading a dollar amount, and are rounded to the nearest cent straight away.
+ * All arithmetic is on integers, so 0.1 + 0.2 problems cannot happen. Dollar amounts are converted
+ * only at the edges (ofDollars() / toDollars()), by reading and writing text — never by float maths.
  */
 final readonly class Money
 {
@@ -29,16 +29,45 @@ final readonly class Money
     /**
      * A dollar amount such as "32.95" (how the database stores money and the API sends it).
      *
-     * Always ROUNDS to the nearest cent: most dollar amounts aren't exact in floating point
-     * (1.15 × 100 = 114.99999999999999), so a plain integer cast would lose a cent.
+     * Read as text, digit by digit, so no floating-point arithmetic is involved: 1.15 × 100 is
+     * 114.99999999999999 in floating point, but "1.15" is simply 1 dollar and 15 cents. Money is
+     * precise to the cent, so more than two decimal places is refused rather than guessed at.
      */
     public static function ofDollars(string|int|float $dollars): self
     {
-        if (! is_numeric($dollars)) {
-            throw new InvalidArgumentException("Not a dollar amount: {$dollars}.");
+        $text = is_float($dollars) ? self::floatToText($dollars) : (string) $dollars;
+
+        // \z, not $: "$" would also accept a trailing newline.
+        if (preg_match('/^(\d+)(?:\.(\d+))?\z/', $text, $parts) !== 1) {
+            throw new InvalidArgumentException("Not a dollar amount: '{$text}'.");
         }
 
-        return new self((int) round((float) $dollars * 100));
+        $fraction = $parts[2] ?? '';
+        if (strlen($fraction) > 2) {
+            throw new InvalidArgumentException("A dollar amount has at most two decimal places, got '{$text}'.");
+        }
+
+        return new self((int) $parts[1] * 100 + (int) str_pad($fraction, 2, '0'));
+    }
+
+    /**
+     * A float (SQLite returns decimal columns as floats) written as text with two decimals, e.g.
+     * 32.95 → "32.95". `(string) $float` can't be used: its digits depend on PHP's `precision`
+     * setting (with 17 it gives "32.950000000000003").
+     *
+     * A float is only ever *close* to a decimal amount (0.1 + 0.2 is 0.30000000000000004), so it
+     * counts as a whole number of cents if it is within a millionth of a cent of one; anything
+     * further away really has more than two decimals (1.005 is 100.4999… cents) and is refused.
+     */
+    private static function floatToText(float $dollars): string
+    {
+        $cents = $dollars * 100;
+
+        if (abs($cents - round($cents)) > 1e-6) {
+            throw new InvalidArgumentException("A dollar amount has at most two decimal places, got {$dollars}.");
+        }
+
+        return sprintf('%.2F', $dollars);   // F: always a dot, whatever the locale
     }
 
     public static function zero(): self
@@ -68,9 +97,9 @@ final readonly class Money
     /**
      * The given percentage of this amount, rounded DOWN to the whole cent.
      *
-     * The only place a price is rounded (ofDollars() only undoes floating-point noise). It rounds
-     * down because the brief's expected totals require it: half of $32.95 must be charged as
-     * $16.47, not $16.48 (see docs/design/01-assignment.md, rule 2, and decision D8).
+     * The only place a price is rounded. It rounds down because the brief's expected totals require
+     * it: half of $32.95 must be charged as $16.47, not $16.48 (see docs/design/01-assignment.md,
+     * rule 2, and decision D8).
      */
     public function percentage(int $percent): self
     {

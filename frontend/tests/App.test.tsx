@@ -207,5 +207,18 @@ describe('the shop page', () => {
     await waitFor(() => expect(quoteBasket).toHaveBeenCalledWith(['R01'], expect.any(AbortSignal)))
     expect(vi.mocked(quoteBasket).mock.calls.every(([codes]) => !codes.includes('X99'))).toBe(true)
   })
+
+  it('explains in the basket why prices are missing when the products cannot be loaded', async () => {
+    vi.mocked(getProducts).mockRejectedValue(new Error('down'))
+    localStorage.setItem('acme-basket', JSON.stringify({ version: 1, items: { R01: 2 }, saved_at: new Date().toISOString() }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Open basket, 2 items' }))
+
+    const basket = screen.getByRole('dialog', { name: 'Your basket' })
+    expect(await within(basket).findByRole('alert')).toHaveTextContent('Can’t reach the shop')
+    expect(within(basket).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
 })
 
