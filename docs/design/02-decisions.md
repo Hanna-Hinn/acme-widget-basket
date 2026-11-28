@@ -329,7 +329,8 @@ discussion is personal working notes.
   - **Timeouts and size limits** stop a slow or misbehaving server from hanging the UI.
   - **Interceptors** give one audited place for headers and tokens, instead of scattered calls.
   - The trade-off: Axios is a third-party dependency, so it must be kept updated (it has had
-  security fixes before, e.g. 1.6.0). `npm audit` runs in CI.
+  security fixes before, e.g. 1.6.0); `npm install` reports known vulnerabilities, and Dependabot
+    or an `npm audit` CI step would be the next step in a real project.
 
   Components and hooks never import Axios — only `src/api/` does — so the HTTP library could be
   swapped by touching one folder.
@@ -396,8 +397,8 @@ delivery tier and offers applied, and what was returned — enough to reproduce 
     per click, and a price could change between calls) or make each endpoint recompute everything
     anyway — so a bug would spread just as far.
   - Bugs are isolated *inside* the quote instead: each step is its own small method with its own
-    tests, and the `basket.quoted` log line records every step (subtotal, each offer's discount, the
-    delivery tier, delivery, total) under one request ID (D30).
+    tests, and the `basket.quoted` log line records every step (subtotal, each offer's discount,
+    delivery, total) under one request ID (D30).
 - Full reference: [06-api.md](06-api.md).
 
 ## D32 — Frontend linter: oxlint
@@ -453,4 +454,4 @@ Raised in the review of this document. Nothing here is changed until answered.
 | Q13 | Rounding: avoid "lost cents" | ✅ Option B, round once per offer → D8 |
 | Q14 | Simpler backend structure | ✅ flat `app/Basket/`, 7 files → D3 |
 | Q15 | One quote endpoint vs several single-purpose endpoints | ✅ Option A → D31 |
-| Q16 | Abstraction decisions | Explained in [03-architecture.md](03-architecture.md#abstraction-decisions); waiting for Hanna's view |
+| Q16 | Abstraction decisions | ✅ Explained in [03-architecture.md](03-architecture.md#abstraction-decisions); no changes requested |

@@ -99,7 +99,7 @@ The main ones — every decision, the options compared and why, is in
 
 | Command | What it runs |
 |---------|--------------|
-| `npm test` | Backend: Pest, 109 unit + feature tests. Frontend: Vitest, 41 tests (API mocked) |
+| `npm test` | Backend: Pest, 110 unit + feature tests. Frontend: Vitest, 50 tests (API mocked) |
 | `npm run e2e` | Playwright: 9 tests in a real Chromium against the real stack, on its own ports and its own seeded database. Run `npx playwright install chromium` once first |
 | `npm run lint` | Pint (PHP) and oxlint (TypeScript) |
 
