@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { quoteBasket } from '../api/basket'
 import { toApiError, type ApiError } from '../api/errors'
 import type { BasketQuote } from '../api/types'
@@ -7,35 +7,42 @@ interface QuoteState {
   quote?: BasketQuote
   loading: boolean
   error?: ApiError
+  retry: () => void
 }
 
 /**
- * Asks the API for a fresh price whenever the basket changes. The previous request is cancelled,
- * so a slow old answer can never overwrite a newer one. An empty basket needs no request.
+ * Asks the API for a fresh price whenever the basket changes. A newer basket cancels the older
+ * request, and an answer that still arrives for a cancelled request is ignored, so a slow old price
+ * can never replace a newer one. An empty basket needs no request.
  */
 export function useQuote(codes: string[]): QuoteState {
   const key = codes.join(',')
-  // The latest answer, labelled with the basket it belongs to.
-  const [answer, setAnswer] = useState<{ key: string; quote?: BasketQuote; error?: ApiError }>({ key: '' })
+  const [attempt, setAttempt] = useState(0)
+  // The latest answer, labelled with the basket (and attempt) it belongs to.
+  const [answer, setAnswer] = useState<{ key: string; attempt: number; quote?: BasketQuote; error?: ApiError }>({ key: '', attempt: 0 })
 
   useEffect(() => {
     if (key === '') return
 
     const controller = new AbortController()
     quoteBasket(key.split(','), controller.signal).then(
-      (quote) => setAnswer({ key, quote }),
+      (quote) => {
+        if (!controller.signal.aborted) setAnswer({ key, attempt, quote })
+      },
       (error: unknown) => {
         const apiError = toApiError(error)
-        if (apiError.kind !== 'cancelled') setAnswer({ key, error: apiError })
+        if (!controller.signal.aborted && apiError.kind !== 'cancelled') setAnswer({ key, attempt, error: apiError })
       },
     )
 
     return () => controller.abort()
-  }, [key])
+  }, [key, attempt])
 
-  if (key === '') return { loading: false }
+  const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
-  const current = answer.key === key
+  if (key === '') return { loading: false, retry }
+
+  const current = answer.key === key && answer.attempt === attempt
   // While a new price loads, keep showing the last one (the UI fades it) instead of flashing empty.
-  return { quote: answer.quote, loading: !current, error: current ? answer.error : undefined }
+  return { quote: answer.quote, loading: !current, error: current ? answer.error : undefined, retry }
 }
