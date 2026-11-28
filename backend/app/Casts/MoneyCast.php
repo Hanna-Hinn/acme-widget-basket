@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Dollars in the database (e.g. 32.95, readable in any DB tool) ⇄ Money in whole cents in PHP.
  *
- * The conversion itself lives in Money::ofDollars() / toDollars(), which round to the nearest cent,
- * so every calculation after this point is exact integer arithmetic (decision D33).
+ * The conversion itself lives in Money::ofDollars() / toDollars(), which read and write text — no
+ * float maths — so every calculation after this point is exact integer arithmetic (decision D33).
  *
  * @implements CastsAttributes<Money, Money|int|float|string>
  */
