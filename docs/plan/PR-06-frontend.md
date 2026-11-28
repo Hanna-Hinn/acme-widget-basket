@@ -72,5 +72,5 @@ flowchart TD
 
 - [ ] With both servers running, the four brief baskets show the right totals by hand
 - [ ] Refreshing the page keeps the basket; changing `saved_at` to 8 days ago empties it
-- [ ] ESLint, `tsc`, Vitest and `vite build` pass in CI
+- [ ] oxlint, `tsc`, Vitest and `vite build` pass in CI
 - [ ] Screenshots of the page with the drawer closed and open in the PR description

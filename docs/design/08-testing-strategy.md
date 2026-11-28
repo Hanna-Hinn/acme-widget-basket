@@ -84,7 +84,7 @@ One workflow, `.github/workflows/ci.yml`, runs on every pull request and every p
 ```mermaid
 flowchart LR
     pr[Pull request<br/>or push to main] --> b["backend job<br/>Pint · Pest"]
-    pr --> f["frontend job<br/>ESLint · tsc · Vitest · build"]
+    pr --> f["frontend job<br/>oxlint · tsc · Vitest · build"]
     b --> e["e2e job<br/>Playwright · 4 examples in Chromium"]
     f --> e
 ```
