@@ -10,7 +10,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // The browser only talks to Vite; /api is forwarded to Laravel, so no CORS is needed in development.
-    proxy: { '/api': 'http://127.0.0.1:8000' },
+    // API_URL lets the end-to-end tests point at their own backend (port 8100) without touching the dev one.
+    proxy: { '/api': process.env.API_URL ?? 'http://127.0.0.1:8000' },
   },
   test: {
     environment: 'jsdom',

@@ -21,6 +21,7 @@ Read the design first (what and why), then the plan (how, PR by PR).
 | 6 | [design/06-api.md](design/06-api.md) | The HTTP contract between React and Laravel |
 | 7 | [design/07-frontend.md](design/07-frontend.md) | The React UI: screens, components, state |
 | 8 | [design/08-testing-strategy.md](design/08-testing-strategy.md) | What we test, at which level, and how CI runs it |
+| — | [manual-test-checklist.md](manual-test-checklist.md) | Checking the app by hand, step by step |
 | 9 | [design/09-logging.md](design/09-logging.md) | What we log, with a request ID that follows each request from browser to server |
 
 ## Delivery plan — one PR at a time

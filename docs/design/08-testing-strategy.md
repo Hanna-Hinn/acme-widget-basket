@@ -73,8 +73,7 @@ Playwright starts both servers itself against a freshly migrated and seeded SQLi
 
 ## Manual testing
 
-A checklist the reviewer (or we) can follow in a browser is part of
-[PR-07](../plan/PR-07-e2e-and-manual-tests.md#manual-test-checklist).
+A checklist the reviewer (or we) can follow in a browser: [manual-test-checklist.md](../manual-test-checklist.md).
 
 ## Continuous integration
 

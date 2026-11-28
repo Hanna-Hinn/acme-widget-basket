@@ -7,6 +7,18 @@
 | **Estimate** | 40 min |
 | **Goal** | Prove the whole stack works: Playwright drives a real browser against the real API and a freshly seeded database, locally and in CI. Plus a written manual checklist. |
 
+## As built
+
+- The end-to-end run uses its **own ports** (API :8100, app :5174) and its own database, so it works
+  while `npm run dev` is open. Vite's proxy target comes from `API_URL`.
+- `e2e/prepare-backend.mjs` writes `backend/.env.e2e` (git-ignored), empties `database/e2e.sqlite`,
+  generates a key if needed and runs `migrate:fresh --seed`.
+- **One worker:** `php artisan serve` answers one request at a time, so parallel browsers timed out;
+  the 9 tests run one after another in about 20 seconds.
+- Every test is recorded as a video locally; CI keeps videos and the report only for failures.
+- The manual checklist lives in [`docs/manual-test-checklist.md`](../manual-test-checklist.md),
+  linked from the README's Testing section.
+
 ## How the end-to-end run works
 
 ```mermaid

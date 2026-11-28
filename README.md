@@ -19,9 +19,17 @@ npm run dev        # Laravel API on :8000 + React app on :5173
 
 Open <http://localhost:5173>. Stop both servers with `Ctrl+C`.
 
+`npm run setup` is safe to run again: it never overwrites an existing `.env`, app key or database.
+
+## Testing
+
 | Command | What it does |
 |---------|--------------|
-| `npm test` | Backend tests (Pest), then frontend tests (Vitest) |
+| `npm test` | Backend tests (Pest: unit + feature), then frontend tests (Vitest) |
+| `npm run e2e` | End-to-end tests (Playwright, Chromium): starts its own API on :8100 and app on :5174 with a fresh seeded database, then checks the brief's baskets in a real browser. Run `npx playwright install chromium` once first |
 | `npm run lint` | Backend (Pint), then frontend (oxlint) |
 
-`npm run setup` is safe to run again: it never overwrites an existing `.env`, app key or database.
+The end-to-end run never touches your development database and can run while `npm run dev` is open.
+Each test is recorded as a video in `test-results/`; `npx playwright show-report` opens the report.
+
+To check the app by hand, follow the [manual test checklist](docs/manual-test-checklist.md).
