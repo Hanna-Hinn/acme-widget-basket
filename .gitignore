@@ -1,0 +1,10 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Root tooling
+/node_modules/
+/.playwright-mcp/
+# Kept local on purpose (decision D24)
+/docs/discussion-log.md
