@@ -43,6 +43,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
+            "@php -r \"if (@fsockopen('127.0.0.1', 8000)) { fwrite(STDERR, 'Port 8000 is already in use: stop the other server first.'.PHP_EOL); exit(1); }\"",
             "@php artisan serve --port=8000"
         ],
         "test": [
