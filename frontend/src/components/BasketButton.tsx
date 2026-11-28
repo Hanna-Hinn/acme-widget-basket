@@ -1,15 +1,12 @@
-import { forwardRef } from 'react'
-
 interface Props {
   count: number
   onClick: () => void
 }
 
 /** The basket icon in the header, with the number of items as a badge. */
-export const BasketButton = forwardRef<HTMLButtonElement, Props>(function BasketButton({ count, onClick }, ref) {
+export function BasketButton({ count, onClick }: Props) {
   return (
     <button
-      ref={ref}
       type="button"
       onClick={onClick}
       aria-label={`Open basket, ${count} ${count === 1 ? 'item' : 'items'}`}
@@ -26,4 +23,4 @@ export const BasketButton = forwardRef<HTMLButtonElement, Props>(function Basket
       )}
     </button>
   )
-})
+}

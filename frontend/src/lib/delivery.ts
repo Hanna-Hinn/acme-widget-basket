@@ -8,6 +8,7 @@ function threshold(dollars: string): string {
 
 /** "Delivery: $4.95 on orders under $50, $2.95 under $90, free from $90." — built from the tiers in the database. */
 export function describeDelivery(tiers: DeliveryTier[]): string {
+  if (tiers.length === 0) return ''
   const sorted = [...tiers].sort((a, b) => Number(a.min_order_total) - Number(b.min_order_total))
 
   const parts = sorted.map((tier, i) => {

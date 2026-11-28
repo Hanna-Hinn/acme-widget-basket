@@ -6,6 +6,7 @@ namespace App\Basket;
 
 use App\Models\DeliveryTier;
 use InvalidArgumentException;
+use LogicException;
 
 /**
  * Delivery priced by order value, from the delivery_tiers rows:
@@ -38,6 +39,6 @@ final class TieredDelivery implements DeliveryRule
             }
         }
 
-        return $this->tiers[array_key_last($this->tiers)]->cost; // unreachable: the last tier starts at $0
+        throw new LogicException('No delivery tier matched, although the constructor guarantees one from $0.00.');
     }
 }

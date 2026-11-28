@@ -85,5 +85,5 @@ gitGraph
 
 | Item | Status |
 |------|--------|
-| Design | Reviewed by an independent reviewer; all fixes applied — waiting for approval |
+| Design | Approved; built in PRs 1–8 |
 | Open questions | None — all answered in [design/02-decisions.md](design/02-decisions.md) |

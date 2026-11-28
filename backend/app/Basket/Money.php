@@ -9,7 +9,8 @@ use InvalidArgumentException;
 /**
  * An amount of money in whole cents. Immutable; never negative.
  *
- * Integers only — no floats anywhere — so 0.1 + 0.2 problems cannot happen.
+ * All arithmetic is on integers, so 0.1 + 0.2 problems cannot happen. Floats appear only in
+ * ofDollars(), when reading a dollar amount, and are rounded to the nearest cent straight away.
  */
 final readonly class Money
 {
@@ -67,9 +68,9 @@ final readonly class Money
     /**
      * The given percentage of this amount, rounded DOWN to the whole cent.
      *
-     * This is the only place in the project that rounds. It rounds down because the brief's
-     * expected totals require it: half of $32.95 must be charged as $16.47, not $16.48
-     * (see docs/design/01-assignment.md, rule 2, and decision D8).
+     * The only place a price is rounded (ofDollars() only undoes floating-point noise). It rounds
+     * down because the brief's expected totals require it: half of $32.95 must be charged as
+     * $16.47, not $16.48 (see docs/design/01-assignment.md, rule 2, and decision D8).
      */
     public function percentage(int $percent): self
     {

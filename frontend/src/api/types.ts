@@ -15,9 +15,12 @@ export interface DeliveryTier {
   cost: Dollars
 }
 
+/** The kinds of offer the API knows (backend App\Enums\OfferType). */
+export type OfferType = 'buy_one_get_one_discounted'
+
 export interface Offer {
   name: string
-  type: string
+  type: OfferType
   product_code: string
   discount_percent: number
 }

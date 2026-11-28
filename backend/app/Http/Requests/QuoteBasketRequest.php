@@ -17,7 +17,8 @@ final class QuoteBasketRequest extends FormRequest
     {
         return [
             // `present`, not `required`: an empty basket is a valid question (it costs $0.00).
-            'codes' => ['present', 'array', 'max:100'],
+            // `list`, not just `array`: {"a": "R01"} is an object, not one entry per item.
+            'codes' => ['present', 'list', 'max:100'],
             // One query for all known codes (Rule::in), instead of one `exists` query per code.
             'codes.*' => ['required', 'string', Rule::in(Product::pluck('code')->all())],
         ];

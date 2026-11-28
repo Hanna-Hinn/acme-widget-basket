@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BasketButton } from './components/BasketButton'
 import { BasketDrawer } from './components/BasketDrawer'
-import { DeliveryInfo } from './components/DeliveryInfo'
 import { ProductList, ProductListSkeleton } from './components/ProductList'
 import { WidgetMark } from './components/WidgetMark'
 import { useBasket } from './hooks/useBasket'
@@ -14,7 +13,10 @@ export default function App() {
   const tiers = useDeliveryTiers()
   const offers = useOffers()
   const basket = useBasket()
-  const { quote, loading, error } = useQuote(basket.codes)
+  // Price only codes the shop sells, and only once the catalogue is known: a saved basket may hold
+  // a product that has since been removed, and pricing it would just fail.
+  const known = products.status === 'success' ? new Set(products.data.map((p) => p.code)) : undefined
+  const { quote, loading, error, retry } = useQuote(known ? basket.codes.filter((code) => known.has(code)) : [])
 
   const [basketOpen, setBasketOpen] = useState(false)
   const returnFocusTo = useRef<HTMLElement | null>(null)
@@ -41,7 +43,7 @@ export default function App() {
     openBasket()
   }
 
-  const deliveryNote = tiers.status === 'success' ? describeDelivery(tiers.data) : undefined
+  const deliveryNote = tiers.status === 'success' ? describeDelivery(tiers.data) : ''
 
   return (
     <>
@@ -64,7 +66,7 @@ export default function App() {
               <h2 id="widgets-title" className="text-5xl font-semibold tracking-tight sm:text-6xl">
                 Pick your widgets
               </h2>
-              {tiers.status === 'success' && <div className="mt-4 text-lg"><DeliveryInfo tiers={tiers.data} /></div>}
+              {deliveryNote && <p className="mt-4 text-lg text-muted">{deliveryNote}</p>}
             </div>
 
             {products.status === 'loading' && <ProductListSkeleton />}
@@ -89,6 +91,7 @@ export default function App() {
       {basketOpen && (
         <BasketDrawer
           quantities={basket.quantities}
+          count={basket.count}
           products={products.data ?? []}
           quote={quote}
           loading={loading}
@@ -96,7 +99,8 @@ export default function App() {
           canAdd={!basket.isFull}
           deliveryNote={deliveryNote}
           onAdd={basket.add}
-          onRemove={basket.remove}
+          onRemove={basket.removeOne}
+          onRetry={retry}
           onClear={basket.clear}
           onClose={closeBasket}
         />

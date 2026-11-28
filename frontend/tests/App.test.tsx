@@ -171,4 +171,41 @@ describe('the shop page', () => {
 
     expect(await screen.findByRole('heading', { name: 'Red Widget' })).toBeInTheDocument()
   })
+
+  it('lets the shopper try again when pricing fails', async () => {
+    vi.mocked(quoteBasket).mockRejectedValueOnce(new Error('down'))
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(await screen.findByRole('button', { name: 'Add Red Widget to basket' }))
+    const basket = await screen.findByRole('dialog', { name: 'Your basket' })
+
+    await user.click(await within(basket).findByRole('button', { name: 'Try again' }))
+
+    expect(await within(basket).findByText('$37.90')).toBeInTheDocument()
+    expect(within(basket).queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows a saved basket consistently while the products are still loading', async () => {
+    vi.mocked(getProducts).mockReturnValue(new Promise(() => {})) // never answers
+    localStorage.setItem('acme-basket', JSON.stringify({ version: 1, items: { R01: 2 }, saved_at: new Date().toISOString() }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Open basket, 2 items' }))
+
+    const basket = screen.getByRole('dialog', { name: 'Your basket' })
+    expect(within(basket).queryByText('Your basket is empty.')).not.toBeInTheDocument()
+    expect(within(basket).getByText('R01')).toBeInTheDocument()
+    expect(quoteBasket).not.toHaveBeenCalled() // prices wait until the catalogue is known
+  })
+
+  it('drops a saved product the shop no longer sells before pricing', async () => {
+    localStorage.setItem('acme-basket', JSON.stringify({ version: 1, items: { R01: 1, X99: 2 }, saved_at: new Date().toISOString() }))
+    render(<App />)
+
+    expect(await screen.findByRole('button', { name: 'Open basket, 1 item' })).toBeInTheDocument()
+    await waitFor(() => expect(quoteBasket).toHaveBeenCalledWith(['R01'], expect.any(AbortSignal)))
+    expect(vi.mocked(quoteBasket).mock.calls.every(([codes]) => !codes.includes('X99'))).toBe(true)
+  })
 })
+

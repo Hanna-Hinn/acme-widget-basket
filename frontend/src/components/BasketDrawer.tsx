@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react'
 import type { ApiError } from '../api/errors'
 import type { BasketQuote, Product } from '../api/types'
+import type { Quantities } from '../lib/basket'
 import { BasketLine } from './BasketLine'
 import { EmptyBasket } from './EmptyBasket'
 import { PriceSummary } from './PriceSummary'
 
 interface Props {
-  quantities: Record<string, number>
+  quantities: Quantities
+  count: number
   products: Product[]
   quote?: BasketQuote
   loading: boolean
@@ -15,13 +17,14 @@ interface Props {
   deliveryNote?: string
   onAdd: (code: string) => void
   onRemove: (code: string) => void
+  onRetry: () => void
   onClear: () => void
   onClose: () => void
 }
 
 /** The basket, sliding in from the right. Closes with ✕, "Keep shopping", a click outside, or Escape. */
 export function BasketDrawer(props: Props) {
-  const { quantities, products, quote, loading, error, canAdd, deliveryNote, onAdd, onRemove, onClear, onClose } = props
+  const { quantities, count, products, quote, loading, error, canAdd, deliveryNote, onAdd, onRemove, onRetry, onClear, onClose } = props
   const closeButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -31,9 +34,11 @@ export function BasketDrawer(props: Props) {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  const lines = products.filter((p) => quantities[p.code]).sort((a, b) => a.code.localeCompare(b.code))
+  // Lines come from the basket itself, so the count and the list always agree — even before the
+  // catalogue has loaded (then the code stands in for the name, and prices wait).
+  const codes = Object.keys(quantities).sort()
+  const nameOf = (code: string) => products.find((p) => p.code === code)?.name ?? code
   const lineTotal = (code: string) => quote?.lines.find((l) => l.code === code)?.line_total
-  const count = Object.values(quantities).reduce((sum, q) => sum + q, 0)
 
   return (
     <div className="fixed inset-0 z-10">
@@ -62,17 +67,17 @@ export function BasketDrawer(props: Props) {
         </header>
 
         <div className="flex-1 overflow-y-auto px-6">
-          {lines.length === 0 ? (
+          {codes.length === 0 ? (
             <EmptyBasket deliveryNote={deliveryNote} />
           ) : (
             <ul className="divide-y divide-line">
-              {lines.map((product) => (
+              {codes.map((code) => (
                 <BasketLine
-                  key={product.code}
-                  code={product.code}
-                  name={product.name}
-                  quantity={quantities[product.code]}
-                  lineTotal={lineTotal(product.code)}
+                  key={code}
+                  code={code}
+                  name={nameOf(code)}
+                  quantity={quantities[code]}
+                  lineTotal={lineTotal(code)}
                   canAdd={canAdd}
                   onAdd={onAdd}
                   onRemove={onRemove}
@@ -84,14 +89,17 @@ export function BasketDrawer(props: Props) {
 
         <footer className="border-t border-line px-6 py-5">
           {error && (
-            <p role="alert" className="mb-4 rounded-lg bg-widget-red/10 px-3 py-2 text-sm text-widget-red">
-              {error.message}
-            </p>
+            <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-widget-red/10 px-3 py-2 text-sm text-widget-red">
+              <span>{error.message}</span>
+              <button type="button" onClick={onRetry} className="shrink-0 rounded-md px-2 py-1 font-semibold underline focus-visible:outline-2 focus-visible:outline-widget-red">
+                Try again
+              </button>
+            </div>
           )}
-          {lines.length > 0 && quote && <PriceSummary quote={quote} stale={loading} />}
+          {codes.length > 0 && quote && <PriceSummary quote={quote} stale={loading} />}
 
           <div className="mt-5 flex gap-3">
-            {lines.length > 0 && (
+            {count > 0 && (
               <button type="button" onClick={onClear} className="rounded-xl border border-line px-4 py-3 font-medium hover:border-ink focus-visible:outline-3 focus-visible:outline-ink">
                 Clear basket
               </button>
