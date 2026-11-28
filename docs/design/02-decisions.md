@@ -22,7 +22,7 @@ Each decision lists the options we compared, what we picked, and why.
 | D14 | UI actions | Add, change quantity (− / +), clear |
 | D15 | Styling | Tailwind CSS |
 | D16 | CI | GitHub Actions: one `ci.yml` with backend, frontend and e2e jobs |
-| D17 | Git flow | One PR per step, merge commits, conventional commits |
+| D17 | Git flow | One PR per step, **squash and merge**, conventional commits |
 | D18 | Clean-code bar | Readable, maintainable, scalable, testable, reusable, balanced abstraction |
 | D19 | Two offers on one product | Not allowed: at most one offer per product (unique index) |
 | D20 | Empty basket | Total is $0.00 — no delivery charge without items |
@@ -38,7 +38,7 @@ Each decision lists the options we compared, what we picked, and why.
 | D30 | Logging | Structured logs with a request ID on the backend; a small logger + Axios interceptor on the frontend |
 | D31 | API shape | Split the reads into single-purpose endpoints; keep the price calculation in one endpoint |
 | D32 | Frontend linter | oxlint (ships with the Vite template), not ESLint |
-| D33 | Money in the database | Stored as dollars (`decimal(8,2)`, e.g. `32.95`); converted to whole cents, with rounding, when read |
+| D33 | Money in the database | Stored as dollars (`decimal(8,2)`, e.g. `32.95`); read back as whole cents exactly (parsed as text) |
 | D34 | Money in the API | Dollars as strings with two decimals (`"32.95"`) |
 
 ---
@@ -238,10 +238,23 @@ no checks at all. The full run takes a few minutes, so filtering saves little.
 
 ## D17 — Git flow
 
-- **Picked:** a branch and PR per step (see [plan](../README.md#delivery-plan--one-pr-at-a-time)),
-merged with merge commits, conventional commit messages (`feat:`, `fix:`, `test:`, `docs:`,
-`chore:`, `ci:`, `refactor:`).
-- **Why:** reviewers can read the reasoning PR by PR, and every small commit stays visible.
+- **Options:** merge commits (every small commit lands on `main`) · rebase and merge · **squash and
+  merge** (each PR lands on `main` as one commit).
+- **Picked:** a branch and PR per step (see [plan](../README.md#delivery-plan--one-pr-at-a-time)), small
+  conventional commits inside the PR (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `ci:`,
+  `refactor:`), and **squash and merge** into `main`.
+- **Why squash and merge:**
+  - **One PR = one commit = one version of `main`.** Every commit on `main` is a complete, reviewed,
+    CI-green change, so every point in the history is a version you can release.
+  - **Reverting is one reliable action.** If something fails after a merge, we revert the whole PR
+    (`git revert <sha>` or GitHub's "Revert" button) and are back on the previous known-good version —
+    instead of digging through old commits to work out which small change broke it, under pressure.
+  - **Fewer human errors.** No partial reverts, no half-merged features, no "revert these three commits
+    but not that one". Releases and rollbacks always move in whole, tested versions.
+- **Where the detail lives:** the small commits and their messages stay visible on each pull request
+  on GitHub, and the squash commit's message lists them, so the reasoning is still there when needed.
+- **Trade-off accepted:** `git blame` and `git bisect` on `main` point at a whole PR rather than one
+  small commit — so PRs are kept small and single-topic.
 
 ## D18 — The clean-code bar
 
@@ -420,10 +433,12 @@ delivery tier and offers applied, and what was returned — enough to reproduce 
 - **Picked:** dollar columns — `decimal(8, 2)` for `products.price`, `delivery_tiers.min_order_total`
   and `delivery_tiers.cost` — so the data reads naturally in any DB tool.
 - **How the float risk is contained:** the calculations don't change. `MoneyCast` converts each value
-  to whole cents **once, at the database boundary**, and always rounds:
-  `round(1.15 × 100) = 115`, where a plain integer cast would give `114` (1.15 × 100 is
-  114.99999999999999 in floating point). A test covers tricky values ($1.15, $4.95, $0.29, $19.99,
-  $32.95). Everything after that — subtotal, discounts, delivery, total — is exact integer arithmetic
+  to whole cents **once, at the database boundary**, by reading it as **text** — never by float maths
+  (1.15 × 100 is 114.99999999999999 in floating point; "1.15" is simply 1 dollar 15 cents). More than
+  two decimal places is refused rather than guessed at. A test round-trips every amount from $0.00 to
+  $10,000.00 the way SQLite returns it (a 10-million-value check up to $100,000 also passed). *(First
+  version multiplied by 100 and rounded; the review after submission showed sub-cent inputs rounded
+  inconsistently — 4.955 → 496 but 1.005 → 100 — so it was replaced.)* Everything after that — subtotal, discounts, delivery, total — is exact integer arithmetic
   in `Money`, so the brief's totals can't drift.
 - **Remaining trade-off:** SQLite stores `decimal` as a floating-point `REAL`, so a value written by
   hand with more than two decimals (e.g. `4.955`) is rounded to the cent when read. Prices with

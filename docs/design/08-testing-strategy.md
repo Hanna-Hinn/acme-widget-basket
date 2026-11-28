@@ -21,7 +21,7 @@ Most tests sit at the bottom, where they are fastest and point exactly at what b
 
 | Subject | Cases |
 |---------|-------|
-| `Money` | add, subtract, times; `percentage` rounds down (3295 × 50% = 1647; 6590 × 50% = 3295); `ofDollars` rounds to the nearest cent (1.15 → 115); `toDollars` always two decimals ("2.90"); negative amounts rejected |
+| `Money` | add, subtract, times; `percentage` rounds down (3295 × 50% = 1647; 6590 × 50% = 3295); `ofDollars` reads exactly (1.15 → 115, 0.1 + 0.2 → 30), refuses > 2 decimals and `1e3`, round-trips every amount to $10,000; `toDollars` always two decimals ("2.90"); negative amounts rejected |
 | `TieredDelivery` | boundaries: 0, 4999, **5000**, 8999, **9000**, 100000; refuses tiers without a 0 tier; tier order in the input doesn't matter |
 | `BuyOneGetOneDiscounted` | 0, 1, 2, 3, 4, 5, 6 reds → savings 0, 0, 1648, 1648, **3295**, 3295, **4943** (see the rounding table below); other products ignored; 100% makes the second item free; percent outside 1–100 rejected |
 

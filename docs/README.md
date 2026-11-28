@@ -26,8 +26,9 @@ Read the design first (what and why), then the plan (how, PR by PR).
 
 ## Delivery plan — one PR at a time
 
-Each PR is small, has one topic, and is merged into `main` with a merge commit so every
-conventional commit stays visible in the history.
+Each PR is small, has one topic, and is **squash-merged** into `main` (decision D17): every commit on
+`main` is one complete, reviewed, CI-green PR, so any release can be rolled back by reverting one
+commit. The small conventional commits stay visible on each PR.
 
 | PR | Plan | Topic | Estimate |
 |----|------|-------|----------|

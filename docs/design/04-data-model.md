@@ -160,7 +160,7 @@ Laravel features used, and why:
 
 | Feature | Where | Why |
 |---------|-------|-----|
-| **Custom cast** `MoneyCast` | `Product::price`, `DeliveryTier::min_order_total`, `cost` | The database stores readable dollars (`32.95`); the code always gets a `Money` object in whole cents. The conversion happens only here and always rounds to the nearest cent (decision D33). |
+| **Custom cast** `MoneyCast` | `Product::price`, `DeliveryTier::min_order_total`, `cost` | The database stores readable dollars (`32.95`); the code always gets a `Money` object in whole cents. The conversion happens only here, reading the amount as text (no float maths), and refuses more than two decimals (decision D33). |
 | **Enum cast** `OfferType` | `Offer::type` | An unknown type fails loudly when the row is read; `match` over the enum is checked by static analysis. |
 | **Query scope** `active()` | `Offer` | `Offer::active()->get()` reads like the business rule. |
 | **Relationships** | `Offer::product()`, `Product::offers()` | Eager-loaded with `with('product')` so pricing does one query per table. |
