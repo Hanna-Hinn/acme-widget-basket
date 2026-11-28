@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BASKET_TTL_MS, loadBasket, saveBasket } from '../../src/lib/basketStorage'
 
 const KEY = 'acme-basket'
 const NOW = Date.parse('2026-11-28T10:00:00Z')
 
 beforeEach(() => localStorage.clear())
+afterEach(() => vi.restoreAllMocks())
 
 describe('basket storage', () => {
   it('saves the quantities and restores them', () => {
@@ -59,5 +60,22 @@ describe('basket storage', () => {
     saveBasket({}, NOW)
 
     expect(localStorage.getItem(KEY)).toBeNull()
+  })
+
+  // Browsers can block site storage (privacy settings) or run out of space: the shop must still work.
+  it('starts with an empty basket instead of crashing when storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Access is denied', 'SecurityError')
+    })
+
+    expect(loadBasket(NOW)).toEqual({})
+  })
+
+  it('keeps working when the basket cannot be saved', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage is full', 'QuotaExceededError')
+    })
+
+    expect(() => saveBasket({ R01: 1 }, NOW)).not.toThrow()
   })
 })

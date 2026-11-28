@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_ITEMS, basketReducer, toCodes } from '../../src/hooks/basketReducer'
+import { basketReducer } from '../../src/hooks/basketReducer'
+import { MAX_ITEMS, toCodes } from '../../src/lib/basket'
 
 describe('basketReducer', () => {
   it('adds a product', () => {
@@ -7,9 +8,9 @@ describe('basketReducer', () => {
     expect(basketReducer({ R01: 1 }, { type: 'add', code: 'R01' })).toEqual({ R01: 2 })
   })
 
-  it('removes one with decrement, and drops the line at zero', () => {
-    expect(basketReducer({ R01: 2 }, { type: 'decrement', code: 'R01' })).toEqual({ R01: 1 })
-    expect(basketReducer({ R01: 1, B01: 1 }, { type: 'decrement', code: 'R01' })).toEqual({ B01: 1 })
+  it('removes one, and drops the line at zero', () => {
+    expect(basketReducer({ R01: 2 }, { type: 'removeOne', code: 'R01' })).toEqual({ R01: 1 })
+    expect(basketReducer({ R01: 1, B01: 1 }, { type: 'removeOne', code: 'R01' })).toEqual({ B01: 1 })
   })
 
   it('clears everything', () => {
