@@ -259,7 +259,7 @@ writing the database (through `MoneyCast`) and when the API sends amounts (`"54.
 | Situation | What happens |
 |-----------|--------------|
 | `add('X99')` | `InvalidArgumentException("Unknown product code: X99")`. Through the API this can't happen — validation rejects unknown codes with a 422 first — so if it does, it's a programming error → 500 (D21) |
-| No delivery tier starts at 0 | `TieredDelivery` throws when the basket is built → 500, logged as `pricing.misconfigured` |
+| No delivery tier starts at 0 | `TieredDelivery` throws when the basket is built → 500, logged with the stack trace and request ID |
 | An `offers.type` value that isn't in `OfferType` | The enum cast throws when the row is read → 500, logged |
 | A second offer for the same product | The database refuses the row (unique `product_id`, D19) |
 | Negative money | `Money` throws. With one offer per product and a percent of at most 100, a discount can never exceed the subtotal |
