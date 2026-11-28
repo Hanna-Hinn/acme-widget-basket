@@ -15,7 +15,7 @@ Each decision lists the options we compared, what we picked, and why.
 | D7 | API style | Stateless: single-purpose reads (`/products`, `/delivery-tiers`, `/offers`) + one `POST /basket/quote` (D31) |
 | D8 | Rounding | Add up the exact discounted prices, round down **once per offer** — at most ½¢ per basket goes to the shopper |
 | D9 | Offer repetition | Repeats for every pair |
-| D10 | Money | Own small `Money` value object (integer cents) |
+| D10 | Money | Own small `Money` value object (integer cents) for every calculation |
 | D11 | PHP tests | Pest |
 | D12 | Frontend tests | Vitest + Testing Library, plus Playwright end-to-end |
 | D13 | Unknown codes | Rejected by validation with HTTP 422 |
@@ -38,6 +38,7 @@ Each decision lists the options we compared, what we picked, and why.
 | D30 | Logging | Structured logs with a request ID on the backend; a small logger + Axios interceptor on the frontend |
 | D31 | API shape | Split the reads into single-purpose endpoints; keep the price calculation in one endpoint |
 | D32 | Frontend linter | oxlint (ships with the Vite template), not ESLint |
+| D33 | Money in the database | Stored as dollars (`decimal(8,2)`, e.g. `32.95`); converted to whole cents, with rounding, when read |
 
 ---
 
@@ -56,7 +57,7 @@ about — the basket rules.
   | Input validation | Form Requests: declarative rules, automatic 422 JSON with per-field messages | Hand-written checks and error formatting for every field |
   | Database schema | Migrations: versioned, reversible table definitions (`migrate`, `migrate:fresh`) | SQL scripts and our own tracking of which ran |
   | Data access | Eloquent: models, relationships, query scopes, eager loading | PDO queries and mapping rows to objects by hand |
-  | Type conversion | Casts: integer cents ⇄ `Money`, string ⇄ `OfferType` enum, on every read and write | Converting values by hand at every query |
+  | Type conversion | Casts: dollars in the database ⇄ `Money` in cents, string ⇄ `OfferType` enum, on every read and write | Converting values by hand at every query |
   | Test and demo data | Seeders and model factories | Fixture scripts |
   | Dependency injection | The service container builds controllers and services and passes their dependencies automatically | Wiring every object by hand, or adding a DI library |
   | JSON responses | API Resources: one class decides the shape of each response | `json_encode` calls with hand-built arrays |
@@ -408,6 +409,25 @@ delivery tier and offers applied, and what was returned — enough to reproduce 
   way, so CI and the README don't care which tool runs.
 - **Would change if:** we needed an ESLint-only plugin (e.g. a specific React or accessibility rule
   set) — then swapping the `lint` script is one dev dependency and one config file.
+
+## D33 — Money in the database: dollars
+
+- **First version:** amounts stored as integer cents (`3295`), the usual choice in payment systems.
+- **Hanna's review:** in a database viewer `495` doesn't read as money. Store dollars instead
+  (`4.95`), accepting the floating-point risk.
+- **Picked:** dollar columns — `decimal(8, 2)` for `products.price`, `delivery_tiers.min_order_total`
+  and `delivery_tiers.cost` — so the data reads naturally in any DB tool.
+- **How the float risk is contained:** the calculations don't change. `MoneyCast` converts each value
+  to whole cents **once, at the database boundary**, and always rounds:
+  `round(1.15 × 100) = 115`, where a plain integer cast would give `114` (1.15 × 100 is
+  114.99999999999999 in floating point). A test covers tricky values ($1.15, $4.95, $0.29, $19.99,
+  $32.95). Everything after that — subtotal, discounts, delivery, total — is exact integer arithmetic
+  in `Money`, so the brief's totals can't drift.
+- **Remaining trade-off:** SQLite stores `decimal` as a floating-point `REAL`, so a value written by
+  hand with more than two decimals (e.g. `4.955`) is rounded to the cent when read. Prices with
+  fractions of a cent aren't meaningful here.
+- **The API is unchanged:** it still returns integer cents (D7, [06-api.md](06-api.md)); the browser
+  formats them.
 
 ---
 

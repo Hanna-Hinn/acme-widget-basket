@@ -34,7 +34,7 @@ thrivecart-acme-widget/
 ├── backend/                     Laravel 13 API (standard Laravel structure)
 │   ├── app/
 │   │   ├── Basket/              ← ALL business logic: 7 files, no subfolders
-│   │   ├── Casts/               MoneyCast (DB integer ⇄ Money object)
+│   │   ├── Casts/               MoneyCast (DB dollars ⇄ Money in cents)
 │   │   ├── Enums/               OfferType
 │   │   ├── Http/                Controllers, Requests, Resources, Middleware
 │   │   ├── Models/              Product, DeliveryTier, Offer

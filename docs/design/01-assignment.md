@@ -61,10 +61,12 @@ widget costs **$16.47** (1647 cents) — the half cent goes to the shopper. So t
 no further half cents are lost — decision D8.) The
 last example confirms it ($98.27).
 
-### Rule 3 — Money must be whole cents, never floats
+### Rule 3 — Calculate in whole cents, never floats
 
-`0.1 + 0.2 !== 0.3` in floating point. All money in this project is stored and calculated as
-integer cents inside a `Money` value object, and only formatted as dollars for display.
+`0.1 + 0.2 !== 0.3` in floating point. The database stores readable **dollar** amounts (`32.95`,
+decision D33), but every calculation happens in integer cents inside a `Money` value object. The
+conversion happens in one place (`MoneyCast`) and always rounds to the nearest cent; amounts are
+formatted as dollars again only for display.
 
 ## Assumptions
 
