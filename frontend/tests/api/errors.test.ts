@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders, CanceledError } from 'axios'
 import { describe, expect, it } from 'vitest'
-import { toApiError } from './errors'
+import { toApiError } from '../../src/api/errors'
 
 function responseError(status: number, data: unknown, requestId = 'req-1'): AxiosError {
   const headers = new AxiosHeaders({ 'x-request-id': requestId })

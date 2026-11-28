@@ -1,14 +1,14 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import App from './App'
-import { quoteBasket } from './api/basket'
-import { getDeliveryTiers, getOffers, getProducts } from './api/catalogue'
-import type { BasketQuote } from './api/types'
+import App from '../src/App'
+import { quoteBasket } from '../src/api/basket'
+import { getDeliveryTiers, getOffers, getProducts } from '../src/api/catalogue'
+import type { BasketQuote } from '../src/api/types'
 
 // Components only talk to src/api, so replacing that module is enough (decision D26).
-vi.mock('./api/catalogue')
-vi.mock('./api/basket')
+vi.mock('../src/api/catalogue')
+vi.mock('../src/api/basket')
 
 const twoReds: BasketQuote = {
   lines: [{ code: 'R01', name: 'Red Widget', quantity: 2, unit_price: '32.95', line_total: '65.90' }],

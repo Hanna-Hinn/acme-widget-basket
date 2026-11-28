@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { BASKET_TTL_MS, loadBasket, saveBasket } from './basketStorage'
+import { BASKET_TTL_MS, loadBasket, saveBasket } from '../../src/lib/basketStorage'
 
 const KEY = 'acme-basket'
 const NOW = Date.parse('2026-11-28T10:00:00Z')

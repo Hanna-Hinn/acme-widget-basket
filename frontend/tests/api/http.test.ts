@@ -1,7 +1,7 @@
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { logger } from '../lib/logger'
-import { http } from './http'
+import { logger } from '../../src/lib/logger'
+import { http } from '../../src/api/http'
 
 afterEach(() => vi.restoreAllMocks())
 

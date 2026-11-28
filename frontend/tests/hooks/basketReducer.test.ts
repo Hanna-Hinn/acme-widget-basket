@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_ITEMS, basketReducer, toCodes } from './basketReducer'
+import { MAX_ITEMS, basketReducer, toCodes } from '../../src/hooks/basketReducer'
 
 describe('basketReducer', () => {
   it('adds a product', () => {
