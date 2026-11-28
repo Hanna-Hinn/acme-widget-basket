@@ -25,6 +25,21 @@ final readonly class Money
         return new self($cents);
     }
 
+    /**
+     * A dollar amount such as "32.95" (how the database stores money and the API sends it).
+     *
+     * Always ROUNDS to the nearest cent: most dollar amounts aren't exact in floating point
+     * (1.15 × 100 = 114.99999999999999), so a plain integer cast would lose a cent.
+     */
+    public static function ofDollars(string|int|float $dollars): self
+    {
+        if (! is_numeric($dollars)) {
+            throw new InvalidArgumentException("Not a dollar amount: {$dollars}.");
+        }
+
+        return new self((int) round((float) $dollars * 100));
+    }
+
     public static function zero(): self
     {
         return new self(0);
@@ -68,5 +83,11 @@ final readonly class Money
     public function isAtLeast(Money $other): bool
     {
         return $this->cents >= $other->cents;
+    }
+
+    /** The amount in dollars with exactly two decimals, e.g. "32.95", "2.90", "0.00". */
+    public function toDollars(): string
+    {
+        return sprintf('%d.%02d', intdiv($this->cents, 100), $this->cents % 100);
     }
 }

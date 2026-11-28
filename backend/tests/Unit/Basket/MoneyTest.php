@@ -55,6 +55,34 @@ it('compares amounts', function () {
         ->and(Money::ofCents(4999)->isAtLeast($fifty))->toBeFalse();
 });
 
+// Dollars are how money is stored in the database and sent by the API (decisions D33, D34).
+it('formats as a dollar string with exactly two decimals', function (int $cents, string $dollars) {
+    expect(Money::ofCents($cents)->toDollars())->toBe($dollars);
+})->with([
+    [3295, '32.95'],
+    [290, '2.90'],
+    [5000, '50.00'],
+    [0, '0.00'],
+    [5, '0.05'],
+    [123456, '1234.56'],
+]);
+
+// Floating point can't hold most dollar amounts exactly (1.15 × 100 = 114.99999999999999),
+// so reading dollars must ROUND to the nearest cent, never truncate.
+it('reads a dollar amount, rounding to the nearest cent', function (string|int|float $dollars, int $cents) {
+    expect(Money::ofDollars($dollars)->cents)->toBe($cents);
+})->with([
+    'string "32.95"' => ['32.95', 3295],
+    'float 1.15' => [1.15, 115],
+    'float 4.95' => [4.95, 495],
+    'float 0.29' => [0.29, 29],
+    'whole dollars 50' => [50, 5000],
+]);
+
+it('refuses a dollar amount that is not a number', function () {
+    Money::ofDollars('12,50');
+})->throws(InvalidArgumentException::class);
+
 it('is immutable', function () {
     $price = Money::ofCents(3295);
     $price->add(Money::ofCents(100));
