@@ -8,9 +8,11 @@
     "setup": "composer install --working-dir=backend && composer run setup --working-dir=backend && npm install --prefix frontend",
     "dev": "concurrently --kill-others --names api,web --prefix-colors blue,magenta \"composer run dev --working-dir=backend\" \"npm run dev --prefix frontend\"",
     "test": "composer run test --working-dir=backend && npm test --prefix frontend",
-    "lint": "composer run lint --working-dir=backend && npm run lint --prefix frontend"
+    "lint": "composer run lint --working-dir=backend && npm run lint --prefix frontend",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "concurrently": "^10.0.7"
   }
 }
