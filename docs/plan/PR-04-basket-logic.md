@@ -69,8 +69,9 @@ flowchart LR
 
 - `make(): Basket` — `Product::all()`, `new TieredDelivery(DeliveryTier::all())`,
   `Offer::active()->with('product')` mapped through the private `ruleFor()` (`match` on `OfferType`).
-- No test of its own (decision D21): PR-05's HTTP feature tests exercise it end to end against the
-  seeded database, including one offer of every `OfferType` case.
+- `tests/Feature/Basket/BasketFactoryTest.php` (kept after all, see D21): the seeded data prices
+  `R01, R01` at $54.37; an inactive offer is left out; a changed delivery tier changes the total;
+  one offer of every `OfferType` case can be built.
 
 Unit tests build models in memory (`new Product([...])`, `setRelation()` for relations) — no
 database. Models use `$fillable` so this works (see [08-testing-strategy.md](../design/08-testing-strategy.md)).

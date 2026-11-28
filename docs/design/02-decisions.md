@@ -279,7 +279,7 @@ four cuts; all were accepted:
 | `OfferRuleFactory` folded into a private `BasketFactory::ruleFor()` method | A class, a test and an injection for a one-line `match` didn't pay for themselves. Adding an offer kind is still: enum case + class + one `match` arm. |
 | No custom 422 rendering for the Basket's unknown-code exception | Validation already rejects unknown codes; the extra mapping could never run. |
 | One `ci.yml` instead of three path-filtered workflows | See D16. |
-| No `BasketFactoryTest`, no temporary `/api/health` route | The four examples are already tested at unit, HTTP and browser level; the proxy is checked with `/api/products` instead. |
+| No temporary `/api/health` route | The proxy is checked with `/api/products` instead. *(The review also suggested dropping `BasketFactoryTest`; when building PR-04 we kept a small one after all — without it `BasketFactory` would have no test until PR-05. It covers the seeded data, inactive offers, a changed delivery tier and every `OfferType`.)* |
 
 ## D22 — Run natively, one command at a time
 

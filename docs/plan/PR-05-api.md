@@ -44,8 +44,7 @@ flowchart TD
 7. **Data drives pricing** — feature tests proving that editing a `delivery_tiers` row, deactivating
    the offer, or adding an offer row for G01 changes the quote with no code change; and that one
    offer of every `OfferType` case can be priced (catches a missing `match` arm in
-   `BasketFactory::ruleFor()`). These also cover `BasketFactory` end to end, so it needs no separate
-   test (decision D21).
+   `BasketFactory::ruleFor()`). These exercise `BasketFactory` again, end to end over HTTP.
 
 ## Commits
 
