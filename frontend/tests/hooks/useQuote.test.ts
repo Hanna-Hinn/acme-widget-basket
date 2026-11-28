@@ -1,10 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { quoteBasket } from '../../src/api/basket'
 import type { BasketQuote } from '../../src/api/types'
 import { useQuote } from '../../src/hooks/useQuote'
 
 vi.mock('../../src/api/basket')
+
+beforeEach(() => vi.mocked(quoteBasket).mockReset())
 
 const quote = (total: string): BasketQuote => ({
   lines: [], discounts: [], subtotal: total, discount: '0.00', delivery: '0.00', total,
@@ -44,5 +46,18 @@ describe('useQuote', () => {
 
     await waitFor(() => expect(result.current.quote?.total).toBe('37.90'))
     expect(result.current.error).toBeUndefined()
+  })
+
+  it('does not show an old price as current after the basket is emptied and refilled', async () => {
+    const pending = deferred<BasketQuote>()
+    vi.mocked(quoteBasket).mockResolvedValueOnce(quote('37.90')).mockReturnValueOnce(pending.promise)
+
+    const { result, rerender } = renderHook(({ codes }) => useQuote(codes), { initialProps: { codes: ['R01'] } })
+    await waitFor(() => expect(result.current.quote?.total).toBe('37.90'))
+    rerender({ codes: [] })
+    rerender({ codes: ['R01'] }) // same basket as before, but a new question
+
+    expect(result.current.loading).toBe(true)
+    expect(result.current.quote).toBeUndefined()
   })
 })

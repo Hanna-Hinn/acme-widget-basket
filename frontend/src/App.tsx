@@ -16,7 +16,11 @@ export default function App() {
   // Price only codes the shop sells, and only once the catalogue is known: a saved basket may hold
   // a product that has since been removed, and pricing it would just fail.
   const known = products.status === 'success' ? new Set(products.data.map((p) => p.code)) : undefined
-  const { quote, loading, error, retry } = useQuote(known ? basket.codes.filter((code) => known.has(code)) : [])
+  const quoted = useQuote(known ? basket.codes.filter((code) => known.has(code)) : [])
+
+  // Without the catalogue nothing can be priced, so the basket shows that error (and retries it) instead.
+  const pricingError = products.status === 'error' ? products.error : quoted.error
+  const retryPricing = products.status === 'error' ? products.retry : quoted.retry
 
   const [basketOpen, setBasketOpen] = useState(false)
   const returnFocusTo = useRef<HTMLElement | null>(null)
@@ -93,14 +97,14 @@ export default function App() {
           quantities={basket.quantities}
           count={basket.count}
           products={products.data ?? []}
-          quote={quote}
-          loading={loading}
-          error={error}
+          quote={quoted.quote}
+          loading={quoted.loading}
+          error={pricingError}
           canAdd={!basket.isFull}
           deliveryNote={deliveryNote}
           onAdd={basket.add}
           onRemove={basket.removeOne}
-          onRetry={retry}
+          onRetry={retryPricing}
           onClear={basket.clear}
           onClose={closeBasket}
         />

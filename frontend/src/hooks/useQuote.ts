@@ -40,6 +40,10 @@ export function useQuote(codes: string[]): QuoteState {
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
+  // Emptying the basket forgets the last answer, so refilling it with the same items can't show that
+  // old answer as current while the new question is still being priced.
+  if (key === '' && answer.key !== '') setAnswer({ key: '', attempt })
+
   if (key === '') return { loading: false, retry }
 
   const current = answer.key === key && answer.attempt === attempt
