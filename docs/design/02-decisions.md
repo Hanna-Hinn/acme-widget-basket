@@ -37,6 +37,7 @@ Each decision lists the options we compared, what we picked, and why.
 | D29 | Basket persistence | Saved in the shopper's browser (`localStorage`) for 7 days; no login |
 | D30 | Logging | Structured logs with a request ID on the backend; a small logger + Axios interceptor on the frontend |
 | D31 | API shape | Split the reads into single-purpose endpoints; keep the price calculation in one endpoint |
+| D32 | Frontend linter | oxlint (ships with the Vite template), not ESLint |
 
 ---
 
@@ -396,6 +397,17 @@ delivery tier and offers applied, and what was returned — enough to reproduce 
     tests, and the `basket.quoted` log line records every step (subtotal, each offer's discount, the
     delivery tier, delivery, total) under one request ID (D30).
 - Full reference: [06-api.md](06-api.md).
+
+## D32 — Frontend linter: oxlint
+
+- **Context:** the plan said ESLint, but the current Vite React TypeScript template (create-vite 9.4)
+  ships **oxlint** instead, with its config already set up.
+- **Picked:** keep oxlint.
+- **Why:** it is the template's default (nothing to add or configure), runs in milliseconds, and
+  covers the same correctness rules for a project this size. `npm run lint` works the same either
+  way, so CI and the README don't care which tool runs.
+- **Would change if:** we needed an ESLint-only plugin (e.g. a specific React or accessibility rule
+  set) — then swapping the `lint` script is one dev dependency and one config file.
 
 ---
 

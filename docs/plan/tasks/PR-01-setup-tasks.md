@@ -16,7 +16,7 @@
 - Conventional commit messages (`chore:`, `docs:`, …) (D17).
 - `docs/discussion-log.md` is **never committed** (D24).
 - Every root script must run unchanged in Windows cmd/PowerShell and macOS/Linux sh: only `&&` between commands, double quotes only, no `cp`/`rm`/`touch`/`export`/`cd` (D22).
-- Backend: PHP ≥ 8.3 (we run 8.4.28), Pest for tests (D11), Pint `laravel` preset, **no** Larastan (D27).
+- Backend: PHP ≥ 8.4 (`"php": "^8.4"`; Laravel 13's dependencies need 8.4; we run 8.4.28), Pest for tests (D11), Pint `laravel` preset, **no** Larastan (D27).
 - Ports are fixed: Laravel `8000`, Vite `5173`; the Vite proxy forwards `/api` → `http://127.0.0.1:8000`.
 - Generated scaffolding is committed **on its own**, before any hand edits, so reviewers can skip it.
 

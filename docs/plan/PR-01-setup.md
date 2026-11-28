@@ -104,7 +104,7 @@ Root `package.json` with `concurrently`:
 
 | Script | Does |
 |--------|------|
-| `npm run setup` | `composer install`, create `.env` and the SQLite file, `key:generate`, `migrate --seed`, `npm install` in `frontend/` |
+| `npm run setup` | `composer install`, create `.env` and the SQLite file if missing, generate the app key if missing, `migrate` (seeding is added in PR-03), `npm install` in `frontend/` |
 | `npm run dev` | starts `php artisan serve` and `vite` together |
 | `npm test` | backend tests, then frontend tests |
 
@@ -120,7 +120,7 @@ The reviewer's steps are therefore: `npm install` (root, installs `concurrently`
 
 - [ ] `npm run setup` then `npm run dev` starts both apps
 - [ ] `http://localhost:5173` shows a blank Tailwind-styled page
-- [ ] `http://localhost:5173/api/anything` returns Laravel's 404 page (not Vite's app) — proves the
+- [ ] `http://localhost:5173/api/anything` returns Laravel's JSON 404 (not Vite's app) — proves the
       proxy forwards `/api` to Laravel; the real check with `/api/products` comes in PR-05
 - [ ] `php artisan test` and `npm test` (frontend) both pass
 - [ ] `vendor/bin/pint --test` passes

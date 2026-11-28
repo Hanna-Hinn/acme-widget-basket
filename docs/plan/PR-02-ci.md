@@ -18,7 +18,7 @@ flowchart LR
         b1[checkout] --> b2["setup PHP 8.4<br/>+ composer cache"] --> b3[composer install] --> b4[".env + key:generate"] --> b5["Pint --test"] --> b6[Pest]
     end
     subgraph fe [frontend job]
-        f1[checkout] --> f2["setup Node 22<br/>+ npm cache"] --> f3[npm ci] --> f4[ESLint] --> f5[tsc] --> f6[Vitest] --> f7[vite build]
+        f1[checkout] --> f2["setup Node 22<br/>+ npm cache"] --> f3[npm ci] --> f4[oxlint] --> f5[tsc] --> f6[Vitest] --> f7[vite build]
     end
 ```
 
