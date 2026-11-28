@@ -51,7 +51,7 @@ Two rules make that work without a database:
 | Data drives pricing | changing a delivery tier row changes the quote; an inactive offer is not applied; a new offer row on another product is applied; one offer of **every** `OfferType` case can be priced (catches a missing `match` arm in `BasketFactory::ruleFor()`) |
 | Database rules | seeding twice leaves exactly 3 products, 3 tiers, 1 offer; a second offer for the same product is refused |
 
-### Frontend component tests (`frontend/src/**/*.test.tsx`) — API mocked
+### Frontend tests (`frontend/tests/`, mirroring `src/`) — API mocked
 
 | Subject | Cases |
 |---------|-------|

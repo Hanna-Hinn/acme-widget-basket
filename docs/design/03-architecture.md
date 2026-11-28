@@ -43,7 +43,8 @@ thrivecart-acme-widget/
 │   ├── routes/api.php
 │   └── tests/                   Unit/ (no DB) · Feature/ (HTTP + DB)
 ├── frontend/                    Vite + React + TypeScript + Tailwind
-│   └── src/                     api/ · hooks/ · components/ · lib/
+│   ├── src/                     api/ · hooks/ · components/ · lib/ (production code only)
+│   └── tests/                   Vitest tests, mirroring src/ (like backend/tests/)
 ├── e2e/                         Playwright tests across the whole stack
 ├── docs/                        this design and plan
 ├── .github/workflows/ci.yml     backend · frontend · e2e jobs

@@ -1,1 +1,31 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+
+/* Design tokens: a cool workshop grey, slate ink, and the three widget colours. */
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #eef2f6;
+  --color-ink: #1c2533;
+  --color-muted: #5b6676;
+  --color-line: #d5dce4;
+
+  --color-widget-red: #d8343b;
+  --color-widget-green: #1f9d6b;
+  --color-widget-blue: #2f6be8;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}

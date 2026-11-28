@@ -143,30 +143,41 @@ The reducer is a pure function, so it is unit-tested without React.
 ```
 frontend/src/
 ├── api/                   everything that talks to the backend — nothing else imports Axios
-│   ├── http.ts            the one Axios instance: baseURL "/api", Accept: application/json
+│   ├── http.ts            the one Axios instance: baseURL "/api", JSON, 10 s timeout, request-ID + failure-logging interceptors
 │   ├── catalogue.ts       getProducts(), getDeliveryTiers(), getOffers()
 │   ├── basket.ts          quoteBasket(codes, signal)
-│   ├── errors.ts          toApiError(): turns Axios errors (incl. 422 field errors) into one typed shape
-│   └── types.ts           Product, BasketQuote, … mirroring the API JSON (snake_case)
+│   ├── errors.ts          toApiError(): any failure → one typed shape with a message for the shopper
+│   └── types.ts           Product, BasketQuote, … mirroring the API JSON (snake_case, dollar strings)
 ├── hooks/
-│   ├── useApiResource.ts  shared loading/success/error state for a one-off GET
-│   ├── useProducts.ts · useDeliveryTiers.ts · useOffers.ts
-│   ├── useBasket.ts       + basketReducer
-│   └── useQuote.ts
-├── components/            one file per component above
+│   ├── useApiResource.ts  shared loading/success/error/retry for a one-off GET
+│   ├── useCatalogue.ts    useProducts · useDeliveryTiers · useOffers (one line each)
+│   ├── basketReducer.ts   pure basket state: add, decrement, clear, retainOnly; 100-item cap
+│   ├── useBasket.ts       the reducer + saving to the browser (D29)
+│   └── useQuote.ts        re-prices on every change; cancels stale requests
+├── components/            Header pieces, ProductList/Card, BasketDrawer/Line, PriceSummary, EmptyBasket,
+│                          DeliveryInfo, WidgetMark (the coloured gear), ErrorBoundary
 ├── lib/
-│   ├── money.ts           formatMoney("54.37") → "$54.37" with Intl.NumberFormat (the API sends dollar strings, D34)
-│   ├── basketStorage.ts   load/save the basket in localStorage with a TTL (D29)
+│   ├── money.ts           formatMoney("54.37") → "$54.37" (the API sends dollar strings, D34)
+│   ├── delivery.ts        describeDelivery(tiers) → "Delivery: $4.95 on orders under $50, …"
+│   ├── offers.ts          describeOffer(offer) → "Second one half price"
+│   ├── widgetColour.ts    R01 → red, G01 → green, B01 → blue
+│   ├── basketStorage.ts   load/save the basket in localStorage, forgotten after 7 days (D29)
 │   └── logger.ts          small console logger (D30, 09-logging.md)
-├── App.tsx
-├── main.tsx
-└── index.css              @import "tailwindcss";
+├── App.tsx                the page: wires hooks to components; opens the drawer on "Add to basket"
+├── main.tsx               mounts App inside the ErrorBoundary
+└── index.css              Tailwind + design tokens (palette, Bricolage Grotesque font, drawer animation)
+
+frontend/tests/            all tests, in their own folder, mirroring src/ (api/, hooks/, lib/, App.test.tsx, setup.ts)
 ```
 
 ## Styling
 
-Tailwind CSS (decision D15): neutral greys, one accent colour, a coloured dot per widget, clear type
-hierarchy, visible focus rings. No component library.
+Tailwind CSS (decision D15), no component library. One memorable element: each widget is drawn as a
+gear in its own colour (red `#D8343B`, green `#1F9D6B`, blue `#2F6BE8`), so the products carry the
+colour and everything else stays quiet — a cool workshop grey background (`#EEF2F6`), slate ink
+(`#1C2533`) for text and buttons, hairline borders (`#D5DCE4`). One typeface, *Bricolage Grotesque*,
+bundled locally (no external font requests); prices use tabular figures so they line up. Visible focus
+rings everywhere; the drawer's slide-in respects "reduce motion".
 
 ## Accessibility basics
 
