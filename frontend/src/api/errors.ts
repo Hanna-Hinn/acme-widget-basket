@@ -17,7 +17,7 @@ export function toApiError(error: unknown): ApiError {
 
   if (axios.isAxiosError(error) && error.response) {
     const { status, data, headers } = error.response
-    const requestId = (headers['x-request-id'] as string | undefined) ?? undefined
+    const requestId = headers['x-request-id'] as string | undefined
     const body = (data ?? {}) as { message?: string; errors?: Record<string, string[]> }
 
     if (status === 422) {

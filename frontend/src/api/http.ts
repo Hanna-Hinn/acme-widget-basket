@@ -12,8 +12,9 @@ export const http = axios.create({
 })
 
 // Every call carries an ID that the server writes into its logs (docs/design/09-logging.md).
+// crypto.randomUUID only exists on HTTPS and localhost; elsewhere the server creates the ID instead.
 http.interceptors.request.use((config) => {
-  config.headers.set('X-Request-Id', crypto.randomUUID())
+  if (typeof crypto.randomUUID === 'function') config.headers.set('X-Request-Id', crypto.randomUUID())
   return config
 })
 
