@@ -7,18 +7,34 @@ use App\Models\Offer;
 use App\Models\Product;
 use Illuminate\Database\UniqueConstraintViolationException;
 
-it('stores prices as integer cents and reads them back as Money', function () {
+it('stores prices in dollars and reads them back as Money in whole cents', function () {
     $product = Product::factory()->create(['price' => Money::ofCents(3295)]);
 
-    expect($product->fresh()->price)->toBeInstanceOf(Money::class)
-        ->and($product->fresh()->price->cents)->toBe(3295)
-        ->and($product->getRawOriginal('price'))->toBe(3295);
+    expect((string) $product->fresh()->getRawOriginal('price'))->toBe('32.95')
+        ->and($product->fresh()->price)->toBeInstanceOf(Money::class)
+        ->and($product->fresh()->price->cents)->toBe(3295);
 });
 
-it('reads delivery tier amounts back as Money', function () {
+// Floating point can't hold most dollar amounts exactly (1.15 × 100 = 114.99999999999999),
+// so the cast must ROUND to the nearest cent, never truncate.
+it('converts dollar amounts to exact cents', function (float $dollars, int $cents) {
+    $product = Product::factory()->create(['price' => $dollars]);
+
+    expect($product->fresh()->price->cents)->toBe($cents);
+})->with([
+    '$1.15' => [1.15, 115],
+    '$4.95' => [4.95, 495],
+    '$0.29' => [0.29, 29],
+    '$19.99' => [19.99, 1999],
+    '$32.95' => [32.95, 3295],
+]);
+
+it('stores delivery tier amounts in dollars and reads them back as Money', function () {
     $tier = DeliveryTier::factory()->create(['min_order_total' => Money::ofCents(5000), 'cost' => Money::ofCents(295)]);
 
-    expect($tier->fresh()->min_order_total->cents)->toBe(5000)
+    expect((string) $tier->fresh()->getRawOriginal('min_order_total'))->toBe('50')
+        ->and((string) $tier->fresh()->getRawOriginal('cost'))->toBe('2.95')
+        ->and($tier->fresh()->min_order_total->cents)->toBe(5000)
         ->and($tier->fresh()->cost->cents)->toBe(295);
 });
 

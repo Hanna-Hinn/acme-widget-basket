@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('delivery_tiers', function (Blueprint $table) {
             $table->id();
-            // Orders worth AT LEAST this much (cents, after discounts) pay `cost`; one tier must start at 0.
-            $table->unsignedInteger('min_order_total')->unique();
-            $table->unsignedInteger('cost');          // in cents; 0 = free delivery
+            // Orders worth AT LEAST this much (dollars, after discounts) pay `cost`; one tier must start at 0.
+            $table->decimal('min_order_total', 8, 2)->unique();
+            $table->decimal('cost', 8, 2);            // in dollars; 0 = free delivery
             $table->timestamps();
         });
     }

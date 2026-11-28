@@ -11,9 +11,9 @@ class ProductSeeder extends Seeder
     public function run(): void
     {
         foreach ([
-            ['code' => 'R01', 'name' => 'Red Widget', 'price' => 3295],
-            ['code' => 'G01', 'name' => 'Green Widget', 'price' => 2495],
-            ['code' => 'B01', 'name' => 'Blue Widget', 'price' => 795],
+            ['code' => 'R01', 'name' => 'Red Widget', 'price' => 32.95],
+            ['code' => 'G01', 'name' => 'Green Widget', 'price' => 24.95],
+            ['code' => 'B01', 'name' => 'Blue Widget', 'price' => 7.95],
         ] as $product) {
             Product::updateOrCreate(['code' => $product['code']], $product);
         }

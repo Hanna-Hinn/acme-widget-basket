@@ -11,8 +11,8 @@ class DeliveryTierFactory extends Factory
     public function definition(): array
     {
         return [
-            'min_order_total' => fake()->unique()->numberBetween(0, 20_000),   // cents
-            'cost' => fake()->numberBetween(0, 1_000),                          // cents
+            'min_order_total' => fake()->unique()->numberBetween(0, 200),   // whole dollars
+            'cost' => fake()->randomFloat(2, 0, 10),                         // dollars
         ];
     }
 }

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('code')->unique();        // the business identifier: R01, G01, B01
             $table->string('name');
-            $table->unsignedInteger('price');         // in cents
+            $table->decimal('price', 8, 2);            // in dollars, e.g. 32.95
             $table->timestamps();
         });
     }

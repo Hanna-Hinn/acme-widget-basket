@@ -13,7 +13,7 @@ class ProductFactory extends Factory
         return [
             'code' => fake()->unique()->bothify('?##'),
             'name' => ucfirst(fake()->colorName()).' Widget',
-            'price' => fake()->numberBetween(100, 10_000),   // cents
+            'price' => fake()->randomFloat(2, 1, 100),   // dollars
         ];
     }
 }
