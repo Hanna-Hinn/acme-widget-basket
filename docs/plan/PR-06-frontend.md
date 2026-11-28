@@ -48,7 +48,7 @@ flowchart TD
    a click on the dimmed page closes it; focus moves into the drawer and back). An `ErrorBoundary`
    wraps everything.
 7. **Tests** — `vi.mock` the `src/api` module (D26):
-   - `App.test.tsx`: products and offer badges render; delivery banner shows; Add opens the drawer
+   - `tests/App.test.tsx` (all tests live in `frontend/tests/`, mirroring `src/`): products and offer badges render; delivery banner shows; Add opens the drawer
      and shows the mocked total; − / + / Clear; `Esc` closes the drawer; API error state; empty
      state; Add / + disabled at 100 items; a saved basket is restored.
    - `basketStorage.test.ts`: saves, restores, expires after 7 days (fake timers), discards bad data.

@@ -166,6 +166,8 @@ frontend/src/
 ├── App.tsx                the page: wires hooks to components; opens the drawer on "Add to basket"
 ├── main.tsx               mounts App inside the ErrorBoundary
 └── index.css              Tailwind + design tokens (palette, Bricolage Grotesque font, drawer animation)
+
+frontend/tests/            all tests, in their own folder, mirroring src/ (api/, hooks/, lib/, App.test.tsx, setup.ts)
 ```
 
 ## Styling
