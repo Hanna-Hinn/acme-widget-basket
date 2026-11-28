@@ -155,7 +155,7 @@ frontend/src/
 │   └── useQuote.ts
 ├── components/            one file per component above
 ├── lib/
-│   ├── money.ts           formatCents(5437) → "$54.37" with Intl.NumberFormat
+│   ├── money.ts           formatMoney("54.37") → "$54.37" with Intl.NumberFormat (the API sends dollar strings, D34)
 │   ├── basketStorage.ts   load/save the basket in localStorage with a TTL (D29)
 │   └── logger.ts          small console logger (D30, 09-logging.md)
 ├── App.tsx

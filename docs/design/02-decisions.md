@@ -39,6 +39,7 @@ Each decision lists the options we compared, what we picked, and why.
 | D31 | API shape | Split the reads into single-purpose endpoints; keep the price calculation in one endpoint |
 | D32 | Frontend linter | oxlint (ships with the Vite template), not ESLint |
 | D33 | Money in the database | Stored as dollars (`decimal(8,2)`, e.g. `32.95`); converted to whole cents, with rounding, when read |
+| D34 | Money in the API | Dollars as strings with two decimals (`"32.95"`) |
 
 ---
 
@@ -426,8 +427,19 @@ delivery tier and offers applied, and what was returned — enough to reproduce 
 - **Remaining trade-off:** SQLite stores `decimal` as a floating-point `REAL`, so a value written by
   hand with more than two decimals (e.g. `4.955`) is rounded to the cent when read. Prices with
   fractions of a cent aren't meaningful here.
-- **The API is unchanged:** it still returns integer cents (D7, [06-api.md](06-api.md)); the browser
-  formats them.
+- **The API sends dollars too** (D34): the same `"32.95"` format as the database.
+
+## D34 — Money in the API: dollar strings
+
+- **Context:** after D33, Hanna asked for the API to send dollars too, not cents.
+- **Options:** a JSON number (`32.95`) · a string (`"32.95"`).
+- **Picked:** a string with exactly two decimals — `"32.95"`, `"2.90"`, `"0.00"`.
+- **Why:** a JSON number becomes a floating-point number in JavaScript and loses trailing zeros
+  (`2.90` arrives as `2.9`). A string is exact and always displays correctly; the browser only adds the
+  `$` sign. PayPal and many other money APIs send amounts this way.
+- **How:** the server still calculates in whole cents; API resources call `Money::toDollars()` when
+  writing the JSON. The database uses the same format, through the same method (D33), so there is one
+  conversion in each direction: `Money::ofDollars()` and `Money::toDollars()`.
 
 ---
 

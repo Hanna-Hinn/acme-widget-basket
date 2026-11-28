@@ -23,7 +23,8 @@ flowchart TD
 
 1. **Tests first** — `tests/Feature/Api/ProductsTest.php`, `DeliveryTiersTest.php`, `OffersTest.php`,
    `BasketQuoteTest.php`, using `RefreshDatabase` and the seeders.
-2. **The three reads** — one controller (`index()`) and one API resource each:
+2. **The three reads** — one controller (`index()`) and one API resource each; every amount is
+   written with `Money::toDollars()` (`"32.95"`, decision D34):
    - `ProductController` + `ProductResource` (`code`, `name`, `price`), sorted by name;
    - `DeliveryTierController` + `DeliveryTierResource` (`min_order_total`, `cost`), lowest first;
    - `OfferController` + `OfferResource` (`name`, `type`, `product_code`, `discount_percent`),
@@ -57,7 +58,7 @@ flowchart TD
 
 ## Done when
 
-- [ ] All four brief examples, and an empty basket ($0.00), return the right `total` via HTTP
+- [ ] All four brief examples (`"37.85"`, `"54.37"`, `"60.85"`, `"98.27"`), and an empty basket (`"0.00"`), return the right `total` via HTTP
 - [ ] Every 422 case in [08-testing-strategy.md](../design/08-testing-strategy.md) is covered
 - [ ] Every response has an `X-Request-Id` header; `basket.quoted` appears in the log with all amounts
 - [ ] `http://localhost:5173/api/products` returns the products through the Vite proxy

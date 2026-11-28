@@ -32,7 +32,7 @@ flowchart LR
 |-------|------|
 | Base URL | Development: `http://localhost:5173/api` (through the Vite proxy) or `http://localhost:8000/api` (Laravel directly) |
 | Format | JSON in, JSON out. Success bodies are wrapped in `data` (Laravel API resource default) |
-| Money | Always **integer cents**: `3295` means $32.95. The client formats it. No floats anywhere |
+| Money | Always **dollars as a string with exactly two decimals**: `"32.95"`, `"2.90"`, `"0.00"` (decision D34). Exact — no floating point in transit; the client only adds the `$` sign and formatting |
 | Field names | `snake_case` (decision D28) |
 | Identifiers | Products are identified by `code` (e.g. `R01`). Database ids are never exposed |
 | Authentication | None — the shop is public and nothing is stored per shopper |
@@ -66,9 +66,9 @@ Accept: application/json
 ```json
 {
   "data": [
-    { "code": "B01", "name": "Blue Widget",  "price": 795 },
-    { "code": "G01", "name": "Green Widget", "price": 2495 },
-    { "code": "R01", "name": "Red Widget",   "price": 3295 }
+    { "code": "B01", "name": "Blue Widget",  "price": "7.95" },
+    { "code": "G01", "name": "Green Widget", "price": "24.95" },
+    { "code": "R01", "name": "Red Widget",   "price": "32.95" }
   ]
 }
 ```
@@ -77,7 +77,7 @@ Accept: application/json
 |-------|------|---------|
 | `code` | string | Unique product code — what the basket uses |
 | `name` | string | Display name |
-| `price` | integer | Unit price in cents |
+| `price` | string (dollars) | Unit price, e.g. `"32.95"` |
 
 **Errors:** `500` only (unexpected server error).
 **Code:** `ProductController::index()` → `ProductResource`.
@@ -97,17 +97,17 @@ the basket (decision D20).
 ```json
 {
   "data": [
-    { "min_order_total": 0,    "cost": 495 },
-    { "min_order_total": 5000, "cost": 295 },
-    { "min_order_total": 9000, "cost": 0 }
+    { "min_order_total": "0.00",  "cost": "4.95" },
+    { "min_order_total": "50.00", "cost": "2.95" },
+    { "min_order_total": "90.00", "cost": "0.00" }
   ]
 }
 ```
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `min_order_total` | integer | In cents. This tier applies to orders worth **at least** this much (after discounts), until the next tier starts |
-| `cost` | integer | Delivery charge in cents; `0` = free |
+| `min_order_total` | string (dollars) | This tier applies to orders worth **at least** this much (after discounts), until the next tier starts |
+| `cost` | string (dollars) | Delivery charge; `"0.00"` = free |
 
 The UI turns this into "Delivery: $4.95 under $50 · $2.95 under $90 · free from $90".
 
@@ -175,7 +175,7 @@ X-Request-Id: 1b4e28ba-2fa1-11d2-883f-0016d3cca427
 | `codes` | array of strings | Must be present; 0–100 entries. One entry per item — `["R01","R01"]` means two red widgets. Order doesn't matter |
 | `codes.*` | string | Must be a product code that exists (checked against all codes with one query, `Rule::in`) |
 
-`codes` may be empty: the answer is then a quote with no lines and every amount `0` (decision D20).
+`codes` may be empty: the answer is then a quote with no lines and every amount `"0.00"` (decision D20).
 
 **Response `200 OK`:**
 
@@ -183,15 +183,15 @@ X-Request-Id: 1b4e28ba-2fa1-11d2-883f-0016d3cca427
 {
   "data": {
     "lines": [
-      { "code": "R01", "name": "Red Widget", "quantity": 2, "unit_price": 3295, "line_total": 6590 }
+      { "code": "R01", "name": "Red Widget", "quantity": 2, "unit_price": "32.95", "line_total": "65.90" }
     ],
     "discounts": [
-      { "name": "Red Widget: buy one, get the second half price", "amount": 1648 }
+      { "name": "Red Widget: buy one, get the second half price", "amount": "16.48" }
     ],
-    "subtotal": 6590,
-    "discount": 1648,
-    "delivery": 495,
-    "total": 5437
+    "subtotal": "65.90",
+    "discount": "16.48",
+    "delivery": "4.95",
+    "total": "54.37"
   }
 }
 ```
@@ -200,26 +200,26 @@ X-Request-Id: 1b4e28ba-2fa1-11d2-883f-0016d3cca427
 |-------|------|---------|
 | `lines[]` | array | One entry per distinct product, sorted by code |
 | `lines[].quantity` | integer | How many of this product |
-| `lines[].unit_price` | integer | Price per item, cents |
-| `lines[].line_total` | integer | `unit_price × quantity` |
+| `lines[].unit_price` | string (dollars) | Price per item |
+| `lines[].line_total` | string (dollars) | `unit_price × quantity` |
 | `discounts[]` | array | One entry per offer that applied; empty if none did |
-| `discounts[].amount` | integer | Amount taken off, cents (rounded once per offer, decision D8) |
-| `subtotal` | integer | Sum of `line_total` |
-| `discount` | integer | Sum of `discounts[].amount` |
-| `delivery` | integer | Delivery charge for `subtotal − discount` |
-| `total` | integer | `subtotal − discount + delivery` |
+| `discounts[].amount` | string (dollars) | Amount taken off (rounded once per offer, decision D8) |
+| `subtotal` | string (dollars) | Sum of `line_total` |
+| `discount` | string (dollars) | Sum of `discounts[].amount` |
+| `delivery` | string (dollars) | Delivery charge for `subtotal − discount` |
+| `total` | string (dollars) | `subtotal − discount + delivery` |
 
-Every response satisfies `total = subtotal − discount + delivery` exactly — a feature test checks it.
+Every response satisfies `total = subtotal − discount + delivery` exactly — the server calculates in whole cents and only converts to dollar strings when writing the JSON (`Money::toDollars()`). A feature test checks it.
 
 **More examples** (the brief's baskets):
 
 | `codes` | `subtotal` | `discount` | `delivery` | `total` |
 |---------|-----------:|-----------:|-----------:|--------:|
-| `["B01","G01"]` | 3290 | 0 | 495 | **3785** |
-| `["R01","R01"]` | 6590 | 1648 | 495 | **5437** |
-| `["R01","G01"]` | 5790 | 0 | 295 | **6085** |
-| `["B01","B01","R01","R01","R01"]` | 11475 | 1648 | 0 | **9827** |
-| `[]` | 0 | 0 | 0 | **0** |
+| `["B01","G01"]` | "32.90" | "0.00" | "4.95" | **"37.85"** |
+| `["R01","R01"]` | "65.90" | "16.48" | "4.95" | **"54.37"** |
+| `["R01","G01"]` | "57.90" | "0.00" | "2.95" | **"60.85"** |
+| `["B01","B01","R01","R01","R01"]` | "114.75" | "16.48" | "0.00" | **"98.27"** |
+| `[]` | "0.00" | "0.00" | "0.00" | **"0.00"** |
 
 **Errors:**
 

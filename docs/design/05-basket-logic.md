@@ -234,18 +234,25 @@ final readonly class Money
     private function __construct(public int $cents) {}   // never negative
 
     public static function ofCents(int $cents): self;
+    public static function ofDollars(string|int|float $dollars): self;  // "32.95" → 3295, rounds to the cent
     public static function zero(): self;
     public function add(Money $other): self;
     public function subtract(Money $other): self;
     public function times(int $quantity): self;
     public function percentage(int $percent): self;    // intdiv(cents × percent, 100): rounds DOWN
     public function isAtLeast(Money $other): bool;
+    public function toDollars(): string;               // 3295 → "32.95"
 }
 ```
 
-`percentage()` is the only place in the project that rounds. Its comment explains why it rounds
-down (the brief's example totals require it). Formatting as dollars is the frontend's job: the API
-returns integer cents.
+All calculations happen in whole cents. Two kinds of rounding exist, each in exactly one place:
+
+- `percentage()` rounds **down** — a pricing rule the brief's example totals require (D8).
+- `ofDollars()` rounds to the **nearest** cent — only to undo floating-point noise when reading a
+  dollar amount from the database (`1.15` must become 115, not 114; D33).
+
+Dollars appear only at the edges: `ofDollars()` when reading the database, `toDollars()` when
+writing the database (through `MoneyCast`) and when the API sends amounts (`"54.37"`, D34).
 
 ## Errors
 

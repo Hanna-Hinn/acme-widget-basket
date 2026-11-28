@@ -36,7 +36,7 @@ A failing request in the browser console and the matching backend log line share
 
 | Event | Level | Context |
 |-------|-------|---------|
-| `basket.quoted` — every successful quote | `info` | `request_id`, `codes`, `line_count`, `subtotal`, `discounts` (offer name + amount), `discount`, `delivery`, `total`, `duration_ms` |
+| `basket.quoted` — every successful quote | `info` | `request_id`, `codes`, `line_count`, `subtotal`, `discounts` (offer name + amount), `discount`, `delivery`, `total` (all as dollar strings, like the API), `duration_ms` |
 | `basket.rejected` — validation failed (422) | `notice` | `request_id`, the invalid fields and values (never the whole body if it's huge) |
 | Unexpected error (500) | `error` | Laravel's exception log, automatically including `request_id`, plus the stack trace |
 | `pricing.misconfigured` — e.g. no delivery tier starting at 0 | `critical` | which rule is broken |
