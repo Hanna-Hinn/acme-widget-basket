@@ -7,12 +7,13 @@ namespace App\Http\Controllers;
 use App\Basket\BasketFactory;
 use App\Http\Requests\QuoteBasketRequest;
 use App\Http\Resources\BasketQuoteResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 
 final class BasketQuoteController extends Controller
 {
     /** POST /api/basket/quote — the brief's Basket over HTTP: build it, add() each code, return the total. */
-    public function __invoke(QuoteBasketRequest $request, BasketFactory $baskets): BasketQuoteResource
+    public function __invoke(QuoteBasketRequest $request, BasketFactory $baskets): JsonResponse
     {
         $startedAt = hrtime(true);
 
@@ -21,8 +22,8 @@ final class BasketQuoteController extends Controller
             $basket->add($code);
         }
 
-        $quote = new BasketQuoteResource($basket);
-        $data = $quote->resolve($request);
+        // Priced once: the same data is logged and returned.
+        $data = (new BasketQuoteResource($basket))->resolve($request);
 
         Log::info('basket.quoted', [
             'codes' => $request->codes(),
@@ -35,6 +36,6 @@ final class BasketQuoteController extends Controller
             'duration_ms' => intdiv(hrtime(true) - $startedAt, 1_000_000),
         ]);
 
-        return $quote;
+        return response()->json(['data' => $data]);
     }
 }

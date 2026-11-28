@@ -32,8 +32,9 @@ it('converts dollar amounts to exact cents', function (float $dollars, int $cent
 it('stores delivery tier amounts in dollars and reads them back as Money', function () {
     $tier = DeliveryTier::factory()->create(['min_order_total' => Money::ofCents(5000), 'cost' => Money::ofCents(295)]);
 
-    expect((string) $tier->fresh()->getRawOriginal('min_order_total'))->toBe('50')
-        ->and((string) $tier->fresh()->getRawOriginal('cost'))->toBe('2.95')
+    // Compared as numbers: how a decimal column comes back (50, "50.00", 50.0) depends on the database.
+    expect((float) $tier->fresh()->getRawOriginal('min_order_total'))->toBe(50.0)
+        ->and((float) $tier->fresh()->getRawOriginal('cost'))->toBe(2.95)
         ->and($tier->fresh()->min_order_total->cents)->toBe(5000)
         ->and($tier->fresh()->cost->cents)->toBe(295);
 });

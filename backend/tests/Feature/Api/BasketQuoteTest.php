@@ -56,6 +56,7 @@ it('rejects invalid requests', function (array $body, string $field) {
 })->with([
     'codes missing' => [[], 'codes'],
     'codes not a list' => [['codes' => 'R01'], 'codes'],
+    'codes as an object, not a list' => [['codes' => ['a' => 'R01']], 'codes'],
     'a code that is not text' => [['codes' => [123]], 'codes.0'],
     'more than 100 items' => [['codes' => array_fill(0, 101, 'B01')], 'codes'],
 ]);
